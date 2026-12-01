@@ -1,6 +1,15 @@
 # ChangeLog de PVEMon
 Historial reconstruido desde la primera versión numerada. Lo más reciente, primero.
 
+## 2.5.0 · 01/12/2026
+- **Vista de rejilla de copias** (ahora la predeterminada) en **Backups** y en **Ajustes › Otros backups**: una fila por copia con la bolita de estado (verde, amarilla o roja), el icono del tipo, el nombre, el origen y la fecha de la última copia correcta; las que fallan salen primero y con el motivo. Un botón arriba alterna con la vista de detalle de siempre y la app recuerda la última que usaste (en cada navegador).
+- **Edición de una copia en una ventana aparte** con todos sus datos (nombre, tipo, ruta NFS, límite de días y horas, tamaño mínimo), el error y el último archivo encontrado, y un único «Guardar». En la rejilla de Ajustes cada fila lleva el lápiz; en Backups, una copia con error abre directamente su edición (solo administradores). Si no, abre la ficha.
+- **Ficha de una copia con problema:** botón «Configurar esta copia» (administradores).
+- **Ajustes › copias:** los botones de cada copia (Comprobar ahora, Editar, Duplicar, Quitar) van en una banda con el mismo tamaño y orden en todas.
+- **Selector de carpeta NFS:** el título del campo cambia según elijas archivo o carpeta, y la fila «↰ Subir» aparece siempre (desde la carpeta compartida vuelve a la lista de carpetas del servidor).
+- **Aviso de alertas de la cabecera:** se actualiza solo cada 15 segundos y al volver a la pestaña; ya no hace falta salir y entrar para que desaparezca.
+- **Manual** combinado PVEMon + BCKMon con el diseño nuevo (portada, índice con páginas, capítulos numerados) y más detalle, en castellano e inglés.
+
 ## 2.4.4 · 16/11/2026
 - **Móvil:** la cabecera ya no pisa el título con los botones de navegación (Estado, Backups, Kiosko): ahora van a la derecha, junto al avatar, y el aviso de alertas baja a una segunda línea.
 

@@ -1,6 +1,15 @@
 # PVEMon ChangeLog
 History rebuilt from the first numbered version. Most recent first.
 
+## 2.5.0 · 01/12/2026
+- **Backup grid view** (now the default) in **Backups** and in **Settings › Other backups**: one row per backup with the status dot (green, yellow or red), the type icon, the name, the source and the date of the last successful backup; failing ones come first and show the reason. A button at the top switches to the usual detail view and the app remembers the last one you used (per browser).
+- **Editing a backup in a separate window** with all its data (name, type, NFS path, days and hours limit, minimum size), the error and the last file found, and a single «Save». In the Settings grid each row has a pencil; in Backups, a backup with an error opens its editor directly (administrators only). Otherwise it opens the detail page.
+- **Detail page of a backup with a problem:** «Configure this backup» button (administrators).
+- **Settings › backups:** the buttons of each backup (Check now, Edit, Duplicate, Remove) sit in a band with the same size and order everywhere.
+- **NFS folder picker:** the field title changes depending on whether you pick a file or a folder, and the «↰ Up» row is always shown (from the shared folder it goes back to the server's folder list).
+- **Alerts notice in the header:** it updates by itself every 15 seconds and when you return to the tab; you no longer need to sign out and in for it to disappear.
+- Combined PVEMon + BCKMon **manual** with the new design (cover, contents with page numbers, numbered chapters) and more detail, in Spanish and English.
+
 ## 2.4.4 · 16/11/2026
 - **Mobile:** the header no longer overlaps the title with the navigation buttons (Status, Backups, Kiosk): they now sit on the right next to the avatar, and the alerts notice drops to a second line.
 

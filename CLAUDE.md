@@ -1,0 +1,34 @@
+# PVEMon + BCKMon · guía para Claude
+
+Un solo código, dos ediciones: **PVEMon** (monitor de nodos Proxmox, VMs, LXC, Docker y copias) y **BCKMon** (solo copias de seguridad; `EDITION=bckmon`). Todo cambio se piensa para las dos. Versión actual: ver `package.json`.
+
+## Usuario y reglas de trabajo
+- Daniel. Responde siempre en castellano, claro y breve. Es principiante en Linux: pasos concretos, uno a uno.
+- Trabaja como root en sus servidores: **nunca pongas `sudo`** en los comandos que le des.
+- **Nunca le pidas que pegue claves, tokens ni contraseñas en el chat**; se introducen en Ajustes de la app.
+- Solo se genera versión nueva cuando él dice «genera». Mientras, los cambios se apuntan en `PENDIENTES.md`.
+- No subas nada a GitHub tú mismo salvo que lo pida expresamente.
+- No se usará IA dentro de la app (decidido el 01/12/2026).
+- Usa Mac y Edge; el servidor es el LXC PVEMON (`/opt/pvemon`, `/opt/bckmon`).
+
+## Pila
+- Node 22, Fastify, drizzle + SQLite (config.db y metrics.db en `data/`), TypeScript (`npm run build`, `npm run typecheck`).
+- Interfaz: PWA en un solo fichero `public/index.html` + `public/app.css`; textos con `T()` y traducciones en `public/i18n/en.json` (castellano por defecto, inglés).
+- Comprobar traducciones: `node tools/i18n-check.mjs` (debe decir «Todo traducido»).
+- Alertas: `src/alerts/` (engine, notify, maintenance). Accesos fallidos a Proxmox: `src/proxmox/authlog.ts` (solo PVEMon).
+- CLI: `node dist/cli.js create-admin|reset-password|reset-2fa`. Salud: `/api/health`. API de solo lectura: `/api/v1/*` con clave `pvm_` (120 peticiones/min).
+- Docker se lee con tecnativa docker-socket-proxy. SSH opcional y limitado a comprobar, temperatura y versión.
+- Permisos Proxmox: `PVEAuditor` en `/` y `MonSyslog` + `PVEAuditor` en `/nodes` (un rol propio no puede empezar por «PVE»).
+
+## Documentación y web
+- Changelog: `public/changelog.md` (castellano) y `public/changelog.en.md`. Notas de release: `NOTAS-RELEASE-X.Y.Z.md` (ES + EN).
+- Manual único PVEMon+BCKMon (ES/EN, diseño como el de Agendario): `tools/manual/build_manual.py` → `landing/PVEMon-BCKMon-Manual(.pdf|-EN.pdf)`. Capturas con datos de ejemplo en `tools/manual/shots2/`. `build_combo.py` queda de respaldo; guías de instalación en `tools/manual/install.py`.
+- Web de presentación: `landing/` (`build_landing.py` → `pvemon-landing.html`, para un widget HTML de Elementor en dagarin.es/PVEMon). Imágenes y PDF en `wp-content/uploads/pvemon/`.
+- Marca: torre «Atalaya» en 5 paletas (Aurora, Lima, Cobre, Índigo, Grafito); `tools/palette-icons.py`.
+
+## Cómo probar
+- Datos de ejemplo, nunca reales. Levanta el servidor con `DATA_DIR`, `PORT` y `SECRET_KEY` propios y prueba con Playwright en claro/oscuro, escritorio y móvil, sin errores de consola.
+- Desde la nube no se llega a su red (NAS, Proxmox, CrowdSec): se prueba con simulaciones y se dice qué NO se ha podido verificar.
+
+## Publicar
+Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/manual/build.py` (`VER`), changelog ES/EN, notas de release, manual, zip `pvemon-vX.Y.Z.zip` con raíz `pvemon/`, y él instala con `bash /opt/actualizar.sh` (un solo zip en `/opt`).

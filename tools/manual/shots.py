@@ -1,6 +1,7 @@
 import os, sys
 from playwright.sync_api import sync_playwright
-PW='OPe6NYDDgS6ipSRaiNUk'
+import os
+PW=os.environ.get('SHOTS_PW','')
 TABS={'es':dict(alertas='Alertas',backups='Backups',notif='Notificaciones',usuarios='Usuarios',sistema='Sistema'),
       'en':dict(alertas='Alerts',backups='Backups',notif='Notifications',usuarios='Users',sistema='System')}
 def run(port,ed,lang):

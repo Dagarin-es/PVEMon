@@ -1187,5 +1187,13 @@
   "Instalación": "Installation",
   "💾 Sin copias": "💾 No backups",
   " sin copia": " without backup",
-  "● SIN COPIAS": "● NO BACKUPS"
+  "● SIN COPIAS": "● NO BACKUPS",
+  "Configurar esta copia": "Configure this backup",
+  "Rejilla": "Grid",
+  "Detalle": "Detail",
+  "Vista": "View",
+  "Ver ficha": "Open details",
+  "Añadir comprobación de archivo": "Add file check",
+  "Todas las copias de correo y de archivo en una sola lista, con las que fallan primero. Pulsa el lápiz para editar una. Para añadir copias o configurar el correo, usa las otras vistas.": "All email and file backups in a single list, failures first. Press the pencil to edit one. To add backups or set up email, use the other views.",
+  "Todavía no hay copias de NAS ni de otros programas.": "There are no NAS or other program backups yet."
 }
