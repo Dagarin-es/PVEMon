@@ -110,7 +110,7 @@ def version_chapter(d):
     d.h1('Cómo saber la versión', 'How to know the version')
     d.ol([('Pulsa el botón **ChangeLog** del menú: lista las novedades de cada versión y la primera es la que tienes instalada.', 'Press the **ChangeLog** button in the menu: it lists the changes of each version and the first one is the version you have installed.'),
           ('En el servidor, `docker images dagarines/pvemon` muestra la etiqueta y la fecha de la imagen descargada.', 'On the server, `docker images dagarines/pvemon` shows the tag and date of the downloaded image.'),
-          ('Si fijaste una versión en el `docker-compose.yml` (por ejemplo `dagarines/pvemon:2.5.0`), esa es la que corre.', 'If you pinned a version in `docker-compose.yml` (for example `dagarines/pvemon:2.4.4`), that is the one running.')])
+          ('Si fijaste una versión en el `docker-compose.yml` (por ejemplo `dagarines/pvemon:3.0.0`), esa es la que corre.', 'If you pinned a version in `docker-compose.yml` (for example `dagarines/pvemon:2.4.4`), that is the one running.')])
     d.note('Para saber si hay una versión nueva, mira las etiquetas en Docker Hub o las «Releases» del repositorio en GitHub.', 'To know whether a newer version exists, check the tags on Docker Hub or the repository «Releases» on GitHub.')
 
 

@@ -2,6 +2,8 @@ import { and, eq } from 'drizzle-orm';
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import { audit } from '../auth/audit.js';
+import { addrOf, captureRegex, countWord, splitSample, suggest, testFormat } from '../mail/wizard.js';
+import type { CustomFormat } from '../mail/parse.js';
 import { requireAdmin } from '../auth/guard.js';
 import { db, schema } from '../db/index.js';
 import { lastFiles, listChecks, runChecks } from '../filecheck/monitor.js';
@@ -31,7 +33,7 @@ const imapBody = z.object({
 const limitBody = z.object({ days: z.number().int().min(0).max(365), hours: z.number().int().min(0).max(23) })
   .refine((b) => b.days * 24 + b.hours >= 1, { message: 'El límite debe ser de al menos 1 hora' });
 
-const formatBody = z.array(z.object({
+const formatItem = z.object({
   name: z.string().trim().min(1).max(60),
   subjectContains: z.string().trim().max(200).optional(),
   fromContains: z.string().trim().max(200).optional(),
@@ -46,7 +48,8 @@ const formatBody = z.array(z.object({
 }).refine((f) => f.subjectContains || f.fromContains || f.bodyContains, { message: 'Cada formato necesita al menos una condición (asunto, remitente o texto)' })
   .refine((f) => f.ok.length + f.fail.length > 0, { message: 'Indica qué textos significan «bien» o «mal»' })
   .refine((f) => [f.taskRegex, f.sourceRegex].every((r) => { if (!r) return true; try { new RegExp(r); return true; } catch { return false; } }), { message: 'Una expresión regular no es válida' })
-  .refine((f) => f.sourceRegex || f.defaultSource, { message: 'Indica el nombre del origen (equipo) fijo o cómo sacarlo del correo' })).max(20);
+  .refine((f) => f.sourceRegex || f.defaultSource, { message: 'Indica el nombre del origen (equipo) fijo o cómo sacarlo del correo' });
+const formatBody = z.array(formatItem).max(20);
 
 export const mailRoutes: FastifyPluginAsync = async (app) => {
   app.addHook('preHandler', requireAdmin);
@@ -231,6 +234,39 @@ export const mailRoutes: FastifyPluginAsync = async (app) => {
     // Releer todo el buzón puede tardar (y el proxy cortaría la petición): se hace en segundo plano y la pantalla se refresca sola
     if (readAccounts().some((a) => a.enabled)) void pollMail(app.metrics).catch(() => undefined);
     return view();
+  });
+
+  /* ───── Asistente de formatos: analizar un correo de ejemplo, sacar patrones y probar (nada se guarda aquí) ───── */
+  const sampleBody = z.object({ raw: z.string().min(1).max(80_000), from: z.string().max(300).optional(), subject: z.string().max(300).optional() });
+
+  app.post('/mail/wizard/analyze', async (req, reply) => {
+    const b = sampleBody.safeParse(req.body);
+    if (!b.success) return reply.code(400).send({ error: 'Pega el correo de ejemplo' });
+    const s = splitSample(b.data.raw, b.data.from, b.data.subject);
+    if (!s.body) return reply.code(400).send({ error: 'No se ve el texto del correo. Pega también el cuerpo, no solo el asunto' });
+    return { ...s, addr: addrOf(s.from), suggestions: suggest(s) };
+  });
+
+  app.post('/mail/wizard/capture', async (req, reply) => {
+    const b = z.object({ subject: z.string().max(300), body: z.string().max(60_000), selection: z.string().min(1).max(200) }).safeParse(req.body);
+    if (!b.success) return reply.code(400).send({ error: 'Datos no válidos' });
+    const full = `${b.data.subject}\n${b.data.body}`;
+    const sel = b.data.selection.trim();
+    return { found: full.includes(sel), regex: captureRegex(full, sel) };
+  });
+
+  app.post('/mail/wizard/word', async (req, reply) => {
+    const b = z.object({ subject: z.string().max(300), body: z.string().max(60_000), word: z.string().min(1).max(200) }).safeParse(req.body);
+    if (!b.success) return reply.code(400).send({ error: 'Datos no válidos' });
+    return { count: countWord({ from: '', subject: b.data.subject, body: b.data.body }, b.data.word) };
+  });
+
+  app.post('/mail/wizard/test', async (req, reply) => {
+    const smp = z.object({ label: z.string().max(60), from: z.string().max(300), subject: z.string().max(300), body: z.string().max(60_000) });
+    const b = z.object({ format: formatItem, samples: z.array(smp).min(1).max(4) }).safeParse(req.body);
+    if (!b.success) return reply.code(400).send({ error: b.error.issues[0]?.message ?? 'Datos no válidos' });
+    const known = (view().unrecognized ?? []).filter((u) => !b.data.format.fromContains || u.from.toLowerCase().includes(b.data.format.fromContains.toLowerCase())).length;
+    return { results: testFormat(b.data.format as CustomFormat, b.data.samples), unrecognizedFromSender: known };
   });
 
   /** Límite propio de una copia (o null para volver al del origen) */

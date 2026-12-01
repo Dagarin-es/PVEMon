@@ -1,6 +1,14 @@
 # ChangeLog de PVEMon
 Historial reconstruido desde la primera versión numerada. Lo más reciente, primero.
 
+## 3.0.0 · 01/12/2026
+- **Seguridad · CrowdSec (solo PVEMon, solo administradores).** Pestaña nueva «Seguridad» que lee la API local de tu CrowdSec con una clave de bouncer de solo lectura (se guarda cifrada y no se vuelve a mostrar): IP bloqueadas ahora y nuevas en 24 h, lista de la comunidad (solo el número), último bloqueo, gráfico de bloqueos por hora con historial propio (7, 30 o 90 días), reparto por motivo y tabla de IP con buscador. Tarjeta resumen en Estado.
+- **Poca carga para tu red:** el estado se consulta cada minuto (unos bytes), los bloqueos cada 5 minutos (1 a 15 a tu gusto, unos pocos KB) y la lista de la comunidad, que pesa varios MB, solo se cuenta como mucho cada 6 horas.
+- **Avisos de seguridad** en la lista de Alertas y por Telegram, webhook, Teams, push y correo (a los administradores): CrowdSec no responde (crítica), pico de bloqueos, se bloquea una IP propia (crítica, con la orden para desbloquearla), motivo de bloqueo nuevo (desactivada por defecto) y sin datos o clave no válida.
+- **API de solo lectura:** nuevo `/api/v1/crowdsec` y bloque `crowdsec` en `/api/v1/summary`.
+- **Asistente para crear formatos de correo** (Ajustes › Backups › Otros backups › Por correo › «Crear formato con el asistente»): pegas un correo de ejemplo y, paso a paso, señalas el nombre de la copia, el origen, la palabra de «va bien» y la de «falla». Avisa si una palabra sale también en un correo que va bien, prueba el formato con tus correos de ejemplo y solo guarda si lo confirmas. Todo local, sin inteligencia artificial.
+- Incluye todo lo de la 2.5.0 (rejilla de copias, edición en ventana, selector NFS, aviso de alertas que se actualiza solo) y el manual nuevo con los capítulos de CrowdSec y del asistente.
+
 ## 2.5.0 · 01/12/2026
 - **Vista de rejilla de copias** (ahora la predeterminada) en **Backups** y en **Ajustes › Otros backups**: una fila por copia con la bolita de estado (verde, amarilla o roja), el icono del tipo, el nombre, el origen y la fecha de la última copia correcta; las que fallan salen primero y con el motivo. Un botón arriba alterna con la vista de detalle de siempre y la app recuerda la última que usaste (en cada navegador).
 - **Edición de una copia en una ventana aparte** con todos sus datos (nombre, tipo, ruta NFS, límite de días y horas, tamaño mínimo), el error y el último archivo encontrado, y un único «Guardar». En la rejilla de Ajustes cada fila lleva el lápiz; en Backups, una copia con error abre directamente su edición (solo administradores). Si no, abre la ficha.

@@ -20,6 +20,7 @@ import { cachedUpdates } from '../update/service.js';
 import { storageUsage } from '../backups/collector.js';
 import { describeValue } from '../alerts/engine.js';
 import { VERSION } from '../version.js';
+import { csSummary } from '../crowdsec/monitor.js';
 
 const { elements, servers, backupStatus, alertEvents, alertRules } = schema;
 type El = typeof elements.$inferSelect;
@@ -151,7 +152,7 @@ export const apiV1Routes: FastifyPluginAsync = async (app) => {
     v1.addHook('onSend', async (_req, reply) => { reply.header('Cache-Control', 'no-store'); });
     const limit = { config: { rateLimit: { max: 120, timeWindow: '1 minute' } } };
 
-    v1.get('/', limit, async () => ({ name: 'pvemon', version: VERSION, readOnly: true, at: new Date().toISOString(), endpoints: ['/api/v1/summary', '/api/v1/nodes', '/api/v1/guests', '/api/v1/backups', '/api/v1/disks', '/api/v1/alerts'] }));
+    v1.get('/', limit, async () => ({ name: 'pvemon', version: VERSION, readOnly: true, at: new Date().toISOString(), endpoints: ['/api/v1/summary', '/api/v1/nodes', '/api/v1/guests', '/api/v1/backups', '/api/v1/disks', '/api/v1/alerts', ...(EDITION === 'pvemon' ? ['/api/v1/crowdsec'] : [])] }));
 
     /** Todo lo que suele necesitar un sensor: contadores y nombres de lo que falla. */
     v1.get('/summary', limit, async () => {
@@ -186,6 +187,7 @@ export const apiV1Routes: FastifyPluginAsync = async (app) => {
         updates: { pending: upd.reduce((a, b) => a + b, 0), nodesWithUpdates: s.nodes.filter((n) => (n.updates?.pending ?? 0) > 0).map((n) => n.name) },
         alerts: { firing: s.alerts.length, critical: s.alerts.filter((a) => a.severity === 'critical').length, texts: s.alerts.slice(0, 10).map((a) => `${a.element}: ${a.text}`) },
       };
+      if (EDITION === 'pvemon') { const c = csSummary(); if (c.configured) out.crowdsec = { up: c.status.up, blocked: c.total, new24h: c.new24h, communityList: c.capi?.count ?? null, alerts: c.events.active.map((e) => e.title), topScenarios: c.scenarios.slice(0, 5).map((x) => `${x.name} (${x.count})`) }; }
       // BCKMon: solo copias y alertas
       if (EDITION === 'bckmon') for (const k of ['nodes', 'guests', 'disks', 'updates', 'security', 'backupStorageMaxPercent']) delete out[k];
       return out;
@@ -203,5 +205,6 @@ export const apiV1Routes: FastifyPluginAsync = async (app) => {
     });
     if (EDITION === 'pvemon') v1.get('/disks', limit, async () => { const s = snapshot(app); return { at: new Date().toISOString(), disks: s.disks, pools: s.pools }; });
     v1.get('/alerts', limit, async () => ({ at: new Date().toISOString(), alerts: snapshot(app).alerts }));
+    if (EDITION === 'pvemon') v1.get('/crowdsec', limit, async () => { const c = csSummary(); return { at: new Date().toISOString(), configured: c.configured, up: c.status.up, blocked: c.total, new24h: c.new24h, communityList: c.capi?.count ?? null, last: c.last, scenarios: c.scenarios, alerts: c.events.active }; });
   }, { prefix: '/v1' });
 };

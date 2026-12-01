@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'public', 'manuals')
-VER = '2.5.0'
+VER = '3.0.0'
 DATE = {'es': '15 de noviembre de 2026', 'en': '15 November 2026'}
 
 
@@ -287,6 +287,16 @@ def settings_admin(d):
     d.p('Para lo que no avisa, la comprobación **«Comprobar un archivo o una carpeta en un disco de red»** mira directamente el NAS por NFS: eliges el servidor, navegas por las carpetas exportadas, fijas la antigüedad máxima y el tamaño mínimo, y se revisa cada 5 minutos. PVEMon habla NFS versión 3 y solo lee tamaño y fecha.',
         'For what does not report, the **«Check a file or folder on a network drive»** check looks at the NAS directly over NFS: you pick the server, browse the exported folders, set the maximum age and minimum size, and it is checked every 5 minutes. PVEMon speaks NFS version 3 and only reads size and date.')
 
+    d.h2('Crear un formato con el asistente', 'Creating a format with the wizard')
+    d.p('La forma más fácil de enseñar a PVEMon un programa nuevo es **«Crear formato con el asistente»** (Ajustes › Backups › Otros backups › Por correo). Te guía en seis pasos con un correo de ejemplo; todo ocurre en tu servidor y no se usa inteligencia artificial:',
+        'The easiest way to teach PVEMon a new program is **«Create a format with the wizard»** (Settings › Backups › Other backups › By e-mail). It guides you in six steps with a sample e-mail; everything happens on your server and no artificial intelligence is used:')
+    d.ul([('**Pegar correo**: pega entero un correo de una copia que haya ido bien (con De y Asunto, si puedes).', '**Paste e-mail**: paste a whole e-mail from a backup that went well (with From and Subject if you can).'),
+          ('**Nombre**: selecciona con el ratón o el dedo el nombre de la copia y pulsa «Usar lo que he seleccionado», o elige una sugerencia. El asistente saca un patrón de lo que hay antes y después, para que funcione con todos los correos del programa.', '**Name**: select the backup name with the mouse or your finger and press «Use my selection», or pick a suggestion. The wizard builds a pattern from what comes before and after it, so it works for every e-mail of the program.'),
+          ('**Origen**: el equipo o NAS con el que se agrupan sus copias en el panel.', '**Source**: the computer or NAS its backups are grouped under in the dashboard.'),
+          ('**Va bien / Falla**: la palabra que indica copia correcta y la que indica fallo. Si la palabra de fallo aparece también en tu correo de ejemplo (que va bien), te avisa. Puedes pegar además un correo de fallo y señalar la palabra en él.', '**Goes well / Fails**: the word that means a successful backup and the one that means failure. If the failure word also appears in your sample e-mail (which went well), it warns you. You can also paste a failure e-mail and point out the word in it.'),
+          ('**Probar**: ves cómo leería la app tus correos de ejemplo. Nada se guarda hasta que pulsas «Guardar formato», y entonces se vuelven a leer los correos pendientes.', '**Test**: you see how the app would read your sample e-mails. Nothing is saved until you press «Save format», and then the pending e-mails are read again.')])
+    d.img('asist', 'El asistente en el paso «Nombre»', 'The wizard on the «Name» step')
+    d.note('El asistente entiende palabras y frases sueltas. Para correos más raros (el resultado se deduce de una tabla, por ejemplo) sigue estando el formulario manual de abajo.', 'The wizard understands words and phrases. For stranger e-mails (where the result is deduced from a table, for example) the manual form below is still there.')
     d.h2('Formatos propios de correo: cómo se explican las plantillas', 'Custom e-mail formats: how templates work')
     d.p('Si un programa de copia no es Synology, hay que decirle a PVEMon cómo reconocer sus correos. En **«Añadir un formato nuevo»** puedes partir de una **plantilla** (Duplicati, Cobian, Synology, Proxmox) o de una en blanco, y rellenar:',
         'If a backup program is not Synology, you have to tell PVEMon how to recognise its e-mails. In **«Add a new format»** you can start from a **template** (Duplicati, Cobian, Synology, Proxmox) or a blank one, and fill in:')
@@ -440,12 +450,41 @@ def pve_authfail(d):
     d.note('Qué cuenta como fallo: los intentos fallidos a la web y a la API de Proxmox (`pvedaemon`). Un aviso de **sesión caducada** de la web de Proxmox también aparece como fallo. Los intentos contra **SSH** no se leen (están en el registro de sshd).', 'What counts as a failure: failed attempts against Proxmox\'s web interface and API (`pvedaemon`). An **expired session** notice from the Proxmox web UI also shows up as a failure. **SSH** attempts are not read (they are in sshd\'s log).')
 
 
+def pve_crowdsec(d):
+    d.h1('Seguridad · CrowdSec', 'Security · CrowdSec')
+    d.p('Si usas **CrowdSec** como cortafuegos (por ejemplo con Nginx Proxy Manager), la pestaña **Seguridad** (solo para administradores) te enseña qué está bloqueando. PVEMon solo **lee** de la API local de CrowdSec con una clave de «bouncer» de solo lectura: no cambia nada en CrowdSec.',
+        'If you use **CrowdSec** as a firewall (for example with Nginx Proxy Manager), the **Security** tab (administrators only) shows what it is blocking. PVEMon only **reads** from CrowdSec\'s local API with a read-only «bouncer» key: it changes nothing in CrowdSec.')
+    d.img('seg', 'La pestaña Seguridad con datos de ejemplo', 'The Security tab with sample data')
+    d.ul([('**Estado y números**: si CrowdSec responde, las IP bloqueadas ahora, las nuevas en 24 horas, cuántos bloqueos tiene la lista de la comunidad y el último bloqueo.', '**State and numbers**: whether CrowdSec responds, the IPs blocked now, the new ones in 24 hours, how many blocks the community list has, and the latest block.'),
+          ('**Gráfico por horas**: bloqueos nuevos en 24 horas, 7 días o 30 días. El historial es propio de PVEMon: empieza a llenarse cuando lo activas.', '**Hourly chart**: new blocks over 24 hours, 7 days or 30 days. The history is PVEMon\'s own: it starts filling when you turn it on.'),
+          ('**Por qué se bloquea**: reparto por motivo; al pulsar uno, la tabla se filtra.', '**Why IPs are blocked**: breakdown by reason; press one to filter the table.'),
+          ('**Tabla de IP**: IP, motivo, tipo, tiempo que queda y origen (detectada por tu CrowdSec o puesta a mano), con buscador.', '**IP table**: IP, reason, type, time left and origin (detected by your CrowdSec or added by hand), with search.')])
+    d.h2('Conectarlo', 'Connecting it')
+    d.p('En la pestaña, abre **«Conexión y avisos»**, escribe la dirección de la API local (por ejemplo `http://192.168.1.10:8080`) y la clave del bouncer, y pulsa **Probar conexión**. La clave se crea en el servidor de CrowdSec con `cscli bouncers add pvemon`; PVEMon la guarda cifrada y no la vuelve a mostrar. Nunca la pegues en un chat.',
+        'On the tab, open **«Connection and alerts»**, enter the local API address (for example `http://192.168.1.10:8080`) and the bouncer key, and press **Test connection**. The key is created on the CrowdSec server with `cscli bouncers add pvemon`; PVEMon stores it encrypted and never shows it again. Never paste it in a chat.')
+    d.h2('Cuánto consulta', 'How often it asks')
+    d.table([('Consulta', 'Query'), ('Cuándo', 'When'), ('Tamaño', 'Size')],
+            [(('Estado (`/health`)', 'State (`/health`)'), ('Cada minuto', 'Every minute'), ('Unos bytes', 'A few bytes')),
+             (('Bloqueos de tu CrowdSec', 'Your CrowdSec blocks'), ('Cada 5 minutos (de 1 a 15 a tu gusto)', 'Every 5 minutes (1 to 15 as you like)'), ('Unos pocos KB', 'A few KB')),
+             (('Lista de la comunidad', 'Community list'), ('Como mucho cada 6 horas; solo se cuenta', 'At most every 6 hours; only counted'), ('Varios MB (no se guarda)', 'Several MB (not stored)'))])
+    d.h2('Avisos', 'Alerts')
+    d.p('Los avisos de seguridad salen en la lista de **Alertas** y llegan por tus canales (Telegram, webhook, Teams) y por push y correo a los administradores:',
+        'Security alerts show in the **Alerts** list and reach you through your channels (Telegram, webhook, Teams) and by push and e-mail to administrators:')
+    d.ul([('**CrowdSec no responde** (crítica, a los 3 minutos).', '**CrowdSec is not responding** (critical, after 3 minutes).'),
+          ('**Pico de bloqueos**: más de 15 IP nuevas en 10 minutos (configurable).', '**Spike in blocks**: more than 15 new IPs in 10 minutes (configurable).'),
+          ('**Se bloquea una IP propia** (crítica): una de tu red local o la IP pública que indiques en «IPs propias». El aviso trae la orden para desbloquearla.', '**One of your own IPs gets blocked** (critical): one from your local network or the public IP you enter under «Own IPs». The alert includes the command to unblock it.'),
+          ('**Motivo de bloqueo nuevo** (desactivada por defecto).', '**New block reason** (off by default).'),
+          ('**Sin datos recientes o clave no válida** (a los 5 minutos).', '**No recent data or invalid key** (after 5 minutes).')])
+    d.p('Para Home Assistant, `/api/v1/crowdsec` y el bloque `crowdsec` de `/api/v1/summary` ofrecen los números.', 'For Home Assistant, `/api/v1/crowdsec` and the `crowdsec` block of `/api/v1/summary` provide the numbers.')
+
+
 def whats_new(d):
     N = d.name
     d.h1('Novedades recientes', 'Recent changes')
     d.p('El historial completo está en el botón **ChangeLog** del menú.', 'The full history is under the **ChangeLog** button in the menu.')
     d.table([('Versión', 'Version'), ('Novedad', 'Change')],
-            [(('2.4.x', '2.4.x'), ('Nueva imagen «Atalaya» (torre; escudo en BCKMon) con iconos por paleta y versión simplificada para tamaños pequeños; kiosko con «Estado copias» y «Detalle de copias»' + ('' if d.bck else '; **accesos fallidos a Proxmox** con tarjeta, alerta por Telegram y órdenes para dar el permiso') + '; carita del contador más pequeña; código depurado; guía de instalación.', 'New «Atalaya» image (tower; shield in BCKMon) with icons per palette and a simplified version for small sizes; kiosk with «Backup status» and «Backup detail»' + ('' if d.bck else '; **failed logins to Proxmox** with a card, a Telegram alert and commands to grant the permission') + '; smaller counter face; cleaned-up code; installation guide.')),
+            [(('3.0', '3.0'), ('**Seguridad · CrowdSec**' + ('' if d.bck else ': pestaña nueva con IP bloqueadas, gráfico por horas, motivos y avisos') + '; **asistente para crear formatos de correo** señalando textos de un correo de ejemplo; rejilla de copias (2.5)', '**Security · CrowdSec**' + ('' if d.bck else ': new tab with blocked IPs, hourly chart, reasons and alerts') + '; **wizard to create e-mail formats** by pointing at text in a sample e-mail; backup grid (2.5)')),
+             (('2.4.x', '2.4.x'), ('Nueva imagen «Atalaya» (torre; escudo en BCKMon) con iconos por paleta y versión simplificada para tamaños pequeños; kiosko con «Estado copias» y «Detalle de copias»' + ('' if d.bck else '; **accesos fallidos a Proxmox** con tarjeta, alerta por Telegram y órdenes para dar el permiso') + '; carita del contador más pequeña; código depurado; guía de instalación.', 'New «Atalaya» image (tower; shield in BCKMon) with icons per palette and a simplified version for small sizes; kiosk with «Backup status» and «Backup detail»' + ('' if d.bck else '; **failed logins to Proxmox** with a card, a Telegram alert and commands to grant the permission') + '; smaller counter face; cleaned-up code; installation guide.')),
              (('2.3.x', '2.3.x'), ('Columna «Estado» con carita y contador (días, horas:minutos, minutos:segundos); tarjetas de Ajustes con banda de título; «Copias por mail» en su propia tarjeta; ficha de copia con carita y contador hacia la alarma; Tema primero en el menú. Cabecera con la navegación centrada; menú reordenado (Salir tras las opciones, Tema al final en una línea, enlace al manual); resumen semanal dentro de Notificaciones («Enviar resumen semanal»); alertas en una sola tarjeta; formatos de correo mejor explicados; copia de la aplicación primera en Backups; guías PDF actualizadas y la primera de BCKMon.', '«Status» column with face and counter (days, hours:minutes, minutes:seconds); settings cards with a title band; «Backups by mail» in its own card; backup sheet with a face and a counter towards the alarm; Theme first in the menu. Header with centred navigation; reordered menu (Log out after the options, Theme last on one line, manual link); weekly summary inside Notifications («Send weekly summary»); alerts in a single card; better-explained e-mail formats; application backup first in Backups; updated PDF guides and the first one for BCKMon.')),
              (('2.2.x', '2.2.x'), ('Copia automática de la aplicación a carpeta, NFS, SMB, SFTP, Dropbox, Google Drive y OneDrive; Ajustes reorganizados con pestañas de segundo nivel; la copia propia aparece en el panel Backups.', 'Automatic application backup to folder, NFS, SMB, SFTP, Dropbox, Google Drive and OneDrive; Settings reorganised with second-level tabs; the own backup shows in the Backups panel.')),
              (('2.0 – 2.1', '2.0 – 2.1'), ('Edición BCKMon (solo copias), cinco paletas de color y nombre propio por edición.', 'BCKMon edition (backups only), five colour palettes and a name per edition.')),
@@ -467,6 +506,7 @@ def build(ed, lang):
     backups_panel(d)
     if not d.bck:
         pve_authfail(d)
+        pve_crowdsec(d)
     alerts_user(d)
     kiosk_custom(d)
     d.h1('Anexo para administradores', 'Administrators\' appendix')

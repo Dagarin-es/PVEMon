@@ -15,7 +15,7 @@ const walk = (n, f) => { if (!n || typeof n.type !== 'string') return; f(n); for
 
 const missing = [];
 const client = [];
-for (const f of ['public/index.html', 'public/kiosk.js']) {
+for (const f of ['public/index.html', 'public/kiosk.js', 'public/security.js', 'public/wizard.js']) {
   let src = fs.readFileSync(path.join(root, f), 'utf8');
   if (f.endsWith('.html')) { const a = src.lastIndexOf('<script>') + 8; src = src.slice(a, src.indexOf('</script>', a)); }
   walk(parse(src), (n) => { if (n.type === 'CallExpression' && n.callee.name === 'T' && n.arguments[0]?.type === 'Literal') client.push(n.arguments[0].value); });

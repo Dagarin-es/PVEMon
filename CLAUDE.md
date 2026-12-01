@@ -32,3 +32,8 @@ Un solo código, dos ediciones: **PVEMon** (monitor de nodos Proxmox, VMs, LXC, 
 
 ## Publicar
 Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/manual/build.py` (`VER`), changelog ES/EN, notas de release, manual, zip `pvemon-vX.Y.Z.zip` con raíz `pvemon/`, y él instala con `bash /opt/actualizar.sh` (un solo zip en `/opt`).
+
+## Piezas de la 3.0
+- Seguridad · CrowdSec (solo PVEMon): `src/crowdsec/monitor.ts` (cliente LAPI, sondeo, historial, avisos propios), `src/routes/crowdsec.ts`, `public/security.js` (se carga bajo demanda). Sus avisos no cuelgan de ningún elemento: van por `dispatchAdmins` (notify.ts) y se mezclan en `/api/alerts` con `kind:'crowdsec'`.
+- Asistente de formatos de correo: `src/mail/wizard.ts` (analizar, patrón por contexto, probar con `parseMail`), rutas `/api/mail/wizard/*` en `src/routes/mail.ts`, interfaz `public/wizard.js`. Sin IA.
+- Probar CrowdSec sin servidor real: un LAPI simulado con `/health` y `/v1/decisions` (clave `X-Api-Key`).

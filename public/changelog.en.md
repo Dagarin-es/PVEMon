@@ -1,6 +1,14 @@
 # PVEMon ChangeLog
 History rebuilt from the first numbered version. Most recent first.
 
+## 3.0.0 · 01/12/2026
+- **Security · CrowdSec (PVEMon only, administrators only).** New «Security» tab that reads your CrowdSec local API with a read-only bouncer key (stored encrypted and never shown again): IPs blocked now and new in 24 h, community list (count only), latest block, hourly chart of blocks with its own history (7, 30 or 90 days), breakdown by reason and an IP table with search. Summary card on the Status screen.
+- **Light on your network:** the state is checked every minute (a few bytes), the blocks every 5 minutes (1 to 15 as you like, a few KB) and the community list, which weighs several MB, is only counted at most every 6 hours.
+- **Security alerts** in the Alerts list and through Telegram, webhook, Teams, push and e-mail (to administrators): CrowdSec not responding (critical), spike in blocks, one of your own IPs gets blocked (critical, with the command to unblock it), new block reason (off by default) and no data or invalid key.
+- **Read-only API:** new `/api/v1/crowdsec` and a `crowdsec` block in `/api/v1/summary`.
+- **Wizard to create e-mail formats** (Settings › Backups › Other backups › By e-mail › «Create a format with the wizard»): paste a sample e-mail and, step by step, point out the backup name, the source, the «went well» word and the «fails» word. It warns if a word also appears in an e-mail that went well, tests the format with your sample e-mails and only saves if you confirm. All local, no artificial intelligence.
+- Includes everything from 2.5.0 (backup grid, editing in a window, NFS picker, self-updating alerts notice) and the new manual with the CrowdSec and wizard chapters.
+
 ## 2.5.0 · 01/12/2026
 - **Backup grid view** (now the default) in **Backups** and in **Settings › Other backups**: one row per backup with the status dot (green, yellow or red), the type icon, the name, the source and the date of the last successful backup; failing ones come first and show the reason. A button at the top switches to the usual detail view and the app remembers the last one you used (per browser).
 - **Editing a backup in a separate window** with all its data (name, type, NFS path, days and hours limit, minimum size), the error and the last file found, and a single «Save». In the Settings grid each row has a pencil; in Backups, a backup with an error opens its editor directly (administrators only). Otherwise it opens the detail page.

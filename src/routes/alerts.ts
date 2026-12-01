@@ -6,6 +6,8 @@ import { audit } from '../auth/audit.js';
 import { requireAdmin, requireAuth } from '../auth/guard.js';
 import { describeValue, pathOf } from '../alerts/engine.js';
 import { db, schema } from '../db/index.js';
+import { EDITION } from '../edition.js';
+import { csSummary } from '../crowdsec/monitor.js';
 
 const { alertRules, alertEvents, elements } = schema;
 
@@ -37,7 +39,17 @@ export const alertRoutes: FastifyPluginAsync = async (app) => {
     const recent = db.select().from(alertEvents).where(eq(alertEvents.state, 'resolved')).orderBy(desc(alertEvents.resolvedAt)).limit(100).all();
     const now = Math.floor(Date.now() / 1000);
     const isSnoozed = (e: typeof alertEvents.$inferSelect) => (e.snoozedUntil ?? 0) > now;
-    return { active: active.filter(visible).filter((e) => !isSnoozed(e)).map(shape), snoozed: active.filter(visible).filter(isSnoozed).map(shape), recent: recent.filter(visible).slice(0, 50).map(shape) };
+    // Seguridad (CrowdSec): sus avisos no cuelgan de ningún nodo; los ven los administradores y salen en la misma lista
+    const cs = EDITION === 'pvemon' && req.user!.role === 'admin' ? csSummary().events : { active: [], recent: [] };
+    const csShape = (e: (typeof cs.active)[number]) => ({
+      id: e.id, state: e.end ? 'resolved' : 'firing', severity: e.severity, ruleName: e.title, elementId: 'crowdsec', elementName: 'CrowdSec', kind: 'crowdsec',
+      path: 'Seguridad', text: e.text, startedAt: e.start, resolvedAt: e.end, snoozedUntil: null,
+    });
+    return {
+      active: [...cs.active.map(csShape), ...active.filter(visible).filter((e) => !isSnoozed(e)).map(shape)],
+      snoozed: active.filter(visible).filter(isSnoozed).map(shape),
+      recent: [...cs.recent.map(csShape), ...recent.filter(visible).map(shape)].sort((a, b) => (b.resolvedAt ?? 0) - (a.resolvedAt ?? 0)).slice(0, 50),
+    };
   });
 
   /** Pospone una alerta abierta (minutos; 0 = quitar el aplazamiento). Mientras dura no cuenta como activa ni avisa. */

@@ -297,3 +297,25 @@ export async function dispatch(notes: AlertNote[]): Promise<void> {
     } catch (e) { log.warn({ user: b.user.username, err: (e as Error).message }, 'aviso por correo falló'); }
   }));
 }
+
+/**
+ * Avisos que no cuelgan de ningún nodo (CrowdSec): van a los canales generales (webhook, Teams, Telegram)
+ * y, por push y correo, a todos los administradores activos.
+ */
+export async function dispatchAdmins(notes: AlertNote[]): Promise<void> {
+  if (notes.length === 0) return;
+  await dispatchHooks(notes);
+  await dispatchTelegram(notes);
+  const admins = db.select().from(users).where(and(eq(users.role, 'admin'), eq(users.disabled, false))).all();
+  await Promise.all(admins.map(async (u) => {
+    const lang = userLang(u);
+    try { for (const n0 of notes) { const n = trNote(n0, lang); await sendPushTo(u.id, { title: n.title, body: n.text, tag: n.tag, url: '/#/seguridad' }); } }
+    catch (e) { log.warn({ user: u.username, err: (e as Error).message }, 'aviso push falló'); }
+    try {
+      if (u.email) {
+        const text = notes.map((n0) => { const n = trNote(n0, lang); return `${n.title}\n  ${n.text}`; }).join('\n\n');
+        await sendMail(u.email, notes.length === 1 ? `[pvemon] ${tr(notes[0]!.title, lang)}` : tf('[pvemon] {0} alertas', lang, notes.length), text);
+      }
+    } catch (e) { log.warn({ user: u.username, err: (e as Error).message }, 'aviso por correo falló'); }
+  }));
+}
