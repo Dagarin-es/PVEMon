@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'public', 'manuals')
-VER = '3.2.1'
+VER = '3.3.0'
 DATE = {'es': '15 de noviembre de 2026', 'en': '15 November 2026'}
 
 
@@ -113,7 +113,7 @@ figcaption{{font-size:8.5pt;color:#667089;margin-top:1.2mm}}
 .toc li{{margin-bottom:1.6mm}} {self.extra_css} .toc a{{color:#1b2233;text-decoration:none}} .toc{{font-size:11pt}}
 '''
         cover = f'''<div class="cover"><img class="lg" src="{logo}"><div class="n">{nm}</div><div class="s">{sub}</div><div class="g">{title}</div>
-<div class="v">{self.t("Versión", "Version")} {VER} · {DATE[self.lang]}<br>{self.t("Licencia MIT · Dagarin", "MIT licence · Dagarin")}</div></div>'''
+<div class="v">{self.t("Versión", "Version")} {VER} · {DATE[self.lang]}<br>{self.t("Licencia MIT · Centinela · por Dagarin", "MIT licence · Centinela · by Dagarin")}</div></div>'''
         return f'<!doctype html><meta charset="utf-8"><style>{css}</style>{cover}<h1 style="page-break-before:auto;margin-top:0">{self.t("Índice", "Contents")}</h1><ol class="toc">{toc}</ol>' + ''.join(self.parts)
 
 

@@ -110,7 +110,7 @@ def version_chapter(d):
     d.h1('Cómo saber la versión', 'How to know the version')
     d.ol([('Pulsa el botón **ChangeLog** del menú: lista las novedades de cada versión y la primera es la que tienes instalada.', 'Press the **ChangeLog** button in the menu: it lists the changes of each version and the first one is the version you have installed.'),
           ('En el servidor, `docker images dagarines/pvemon` muestra la etiqueta y la fecha de la imagen descargada.', 'On the server, `docker images dagarines/pvemon` shows the tag and date of the downloaded image.'),
-          ('Si fijaste una versión en el `docker-compose.yml` (por ejemplo `dagarines/pvemon:3.2.1`), esa es la que corre.', 'If you pinned a version in `docker-compose.yml` (for example `dagarines/pvemon:2.4.4`), that is the one running.')])
+          ('Si fijaste una versión en el `docker-compose.yml` (por ejemplo `dagarines/pvemon:3.3.0`), esa es la que corre.', 'If you pinned a version in `docker-compose.yml` (for example `dagarines/pvemon:2.4.4`), that is the one running.')])
     d.note('Para saber si hay una versión nueva, mira las etiquetas en Docker Hub o las «Releases» del repositorio en GitHub.', 'To know whether a newer version exists, check the tags on Docker Hub or the repository «Releases» on GitHub.')
 
 
@@ -224,7 +224,7 @@ def render_body(pg, lang, entries, pages):
     title = 'Índice' if lang == 'es' else 'Contents'
     html_ = f'<!doctype html><meta charset="utf-8"><style>{CSS}</style><div class="tocwrap"><h1 class="first"><span>{title}</span></h1><ul class="toc">{toc}</ul></div>{body}'
     pg.set_content(html_, wait_until='load')
-    foot = f'<div style="font:8pt Inter,sans-serif;color:#6b6f8c;width:100%;padding:0 16mm;display:flex;justify-content:space-between"><span>PVEMon + BCKMon · {"Manual" if lang=="es" else "Manual"} · v{VER}</span><span class="pageNumber"></span></div>'
+    foot = f'<div style="font:8pt Inter,sans-serif;color:#6b6f8c;width:100%;padding:0 16mm;display:flex;justify-content:space-between"><span>PVEMon + BCKMon · Manual · v{VER} · Centinela · {"por" if lang=="es" else "by"} Dagarin</span><span class="pageNumber"></span></div>'
     f = tempfile.mktemp(suffix='.pdf')
     pg.pdf(path=f, format='A4', display_header_footer=True, header_template='<div></div>', footer_template=foot,
            margin={'top': '18mm', 'bottom': '20mm', 'left': '16mm', 'right': '16mm'}, print_background=True)
@@ -255,12 +255,14 @@ body{{margin:0;font-family:Inter,sans-serif;color:#1e1b3a}}
 h1{{font-size:36pt;white-space:nowrap;font-weight:800;letter-spacing:-.03em;margin:16mm 0 0;color:#2d2a78;line-height:1;border:0;display:block;page-break-before:avoid}}
 h1 i{{font-style:normal;color:#b3601a}}
 .s{{font-size:16pt;color:#3a4bd0;margin-top:4mm}}
+.fm{{font-size:10.5pt;letter-spacing:.08em;color:#8a8fb0;margin-top:2mm}}
 .d{{font-size:11pt;color:#4a4d6a;margin-top:9mm;max-width:105mm;line-height:1.55}}
 .pp{{position:absolute;width:44mm;background:#15132b;padding:1.6mm;border-radius:6mm;box-shadow:0 14px 30px rgba(30,27,58,.3)}}.pp img{{width:100%;border-radius:4.6mm;display:block}}
 .v{{position:absolute;left:34mm;bottom:22mm;font-size:10pt;color:#4a4d6a;line-height:1.6}}.v b{{color:#1e1b3a}}
 </style><div class="pg"><div class="bar"></div><div class="in"><div class="lg"><img src="{pve}"><span class="pl">+</span><img src="{bck}"></div>
 <h1>PVE<i>Mon</i> <span style="color:#8a8fb0;font-weight:700">+</span> BCK<i>Mon</i></h1>
 <div class="s">{t("Manual de instalación y uso", "Installation and user manual")}</div>
+<div class="fm">{t("De la familia Centinela · por Dagarin", "Part of the Centinela family · by Dagarin")}</div>
 <div class="d">{t("Monitores de homelab autoalojados: nodos Proxmox, máquinas virtuales, contenedores Docker y copias de seguridad, en la web y en el móvil.", "Self-hosted homelab monitors: Proxmox nodes, virtual machines, Docker containers and backups, on the web and on your phone.")}</div></div>
 {ph("pvemon", "m-estado", -6, 50, 165, 1)}{ph("pvemon", "m-ficha", 0, 98, 155, 3)}{ph("bckmon", "m-backups", 6, 146, 165, 2)}
 <div class="v"><b>{t("Versión", "Version")} {VER}</b> · {DATE[lang]}<br>{t("Software libre", "Free software")} · Docker · Web (PWA) · dagarin.es/PVEMon</div></div>'''

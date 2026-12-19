@@ -1,6 +1,9 @@
 # ChangeLog de PVEMon
 Historial reconstruido desde la primera versión numerada. Lo más reciente, primero.
 
+## 3.3.0 · 19/12/2026
+- **Nueva marca de familia: Centinela.** PVEMon, BCKMon y Atalaya pasan a ser «de la familia Centinela, por Dagarin». Solo cambian textos: aparece en la pantalla de entrada, en el menú, en los README y en el manual (portada y pie). Iconos, colores y nombres de las aplicaciones siguen igual, y nada cambia en tus instalaciones, imágenes Docker ni en la app Atalaya.
+
 ## 3.2.1 · 19/12/2026
 - **Corrección importante de la 3.2.0:** al comprobar las imágenes Docker, PVEMon podía cerrarse solo y reiniciarse (el contenedor aparecía como «finalizado con código 1»). Corregido. Si ya instalaste la 3.2.0, actualiza.
 

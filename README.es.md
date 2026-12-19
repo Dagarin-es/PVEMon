@@ -2,6 +2,8 @@
 
 🇬🇧 [English](README.md) · 🇪🇸 Castellano
 
+*De la familia Centinela · por Dagarin*
+
 **Monitor de nodos PVE y Backups.** PWA de solo lectura para vigilar servidores Proxmox, sus máquinas virtuales,
 contenedores LXC y Docker, el estado de los discos y las copias de seguridad, con avisos por push, correo,
 Telegram, webhook y Microsoft Teams. Versión estable 2.4. El historial de cambios está en
