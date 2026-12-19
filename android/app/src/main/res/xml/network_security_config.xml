@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PVEMon/BCKMon suelen abrirse por http://IP-local:puerto dentro de casa o de la VPN, así que se permite http.
+     Con la VPN (WireGuard) el tráfico va cifrado de todas formas. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

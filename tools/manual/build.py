@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'public', 'manuals')
-VER = '3.0.0'
+VER = '3.2.0'
 DATE = {'es': '15 de noviembre de 2026', 'en': '15 November 2026'}
 
 
@@ -478,12 +478,38 @@ def pve_crowdsec(d):
     d.p('Para Home Assistant, `/api/v1/crowdsec` y el bloque `crowdsec` de `/api/v1/summary` ofrecen los números.', 'For Home Assistant, `/api/v1/crowdsec` and the `crowdsec` block of `/api/v1/summary` provide the numbers.')
 
 
+def pve_updates(d):
+    d.h1('Avisos de actualización de imágenes Docker', 'Docker image update notices')
+    d.p('En la pestaña **Docker**, la tarjeta **«Actualizaciones de imágenes»** compara la imagen de cada contenedor en marcha con la que hay en su registro (Docker Hub, GHCR, lscr.io…). PVEMon **no actualiza nada**: solo te avisa de que hay una versión nueva, y lo haces tú como siempre.',
+        'On the **Docker** tab, the **«Image updates»** card compares the image of every running container with the one in its registry (Docker Hub, GHCR, lscr.io…). PVEMon **updates nothing**: it only tells you a newer version exists, and you update as usual.')
+    d.ul([('**Un aviso cuando aparece una actualización** y, si más tarde aparece otra, el aviso nuevo lista **todas las pendientes**.', '**One notice when an update appears** and, if another shows up later, the new notice lists **all pending ones**.'),
+          ('**Recordatorio** con la lista completa cada X días mientras queden pendientes (7 por defecto; 0 = nunca).', '**Reminder** with the full list every X days while any remain (7 by default; 0 = never).'),
+          ('Se comprueba cada 6, 12 o 24 horas y con **Comprobar ahora** (este botón nunca repite avisos). Puedes limitarlo a los contenedores vigilados.', 'Checked every 6, 12 or 24 hours and with **Check now** (this button never repeats notices). You can limit it to monitored containers.'),
+          ('El aviso sale en **Alertas** hasta que actualizas y llega por tus canales; los contenedores con novedad llevan la etiqueta **«Actualización disponible»**.', 'The notice stays in **Alerts** until you update and reaches your channels; containers with news carry the **«Update available»** tag.'),
+          ('Se omiten contenedores parados, fijados por digest, imágenes locales y registros privados.', 'Stopped containers, digest-pinned ones, local images and private registries are skipped.')])
+    d.note('El socket-proxy de cada máquina Docker necesita **`IMAGES: 1`** además de `CONTAINERS: 1`. Añádelo a su `docker-compose.yml` y ejecuta `docker compose up -d`. Sin ello, esa máquina muestra «falta IMAGES=1» y el resto sigue funcionando.',
+           'The socket-proxy on every Docker host needs **`IMAGES: 1`** besides `CONTAINERS: 1`. Add it to its `docker-compose.yml` and run `docker compose up -d`. Without it that host shows «IMAGES=1 missing» and the rest keeps working.')
+
+
+def devices_chapter(d):
+    d.h1('Dispositivos y la app Atalaya', 'Devices and the Atalaya app')
+    d.p('En **Personalizar › Perfil › Dispositivos** generas un **código** (y un QR) por cada móvil. Con él, la app de Android entra sin usuario ni contraseña, con tu mismo usuario.',
+        'Under **Customise › Profile › Devices** you generate a **code** (and a QR) for every phone. With it the Android app signs in without user name or password, as your own user.')
+    d.ul([('Cada dispositivo se puede **quitar al instante**; su sesión se cierra y el código deja de valer (útil si pierdes el móvil).', 'Each device can be **removed at once**; its session closes and the code stops working (handy if you lose the phone).'),
+          ('Un dispositivo **no puede** cambiar la contraseña, el 2FA ni gestionar otros dispositivos.', 'A device **cannot** change the password, 2FA or manage other devices.'),
+          ('PVEMon solo guarda una huella del código; si lo pierdes, quita el dispositivo y crea otro.', 'PVEMon only stores a fingerprint of the code; if you lose it, remove the device and create another.')])
+    d.h2('Atalaya (Android)', 'Atalaya (Android)')
+    d.p('Es un envoltorio de la web que se conecta a la dirección que le des (por ejemplo la local) y recuerda la sesión. Si no puede conectar te pregunta **«¿Tienes conectado el móvil a la VPN?»**, con atajos a WireGuard o Tailscale. Se compila y firma en GitHub desde la carpeta `android/` del repositorio; los pasos están en `android/INSTALAR.md`.',
+        'It is a wrapper around the web that connects to the address you give it (for example the local one) and remembers the session. If it cannot connect it asks **«Is your phone connected to the VPN?»**, with shortcuts to WireGuard or Tailscale. It is built and signed on GitHub from the repository\'s `android/` folder; the steps are in `android/INSTALAR.md`.')
+
+
 def whats_new(d):
     N = d.name
     d.h1('Novedades recientes', 'Recent changes')
     d.p('El historial completo está en el botón **ChangeLog** del menú.', 'The full history is under the **ChangeLog** button in the menu.')
     d.table([('Versión', 'Version'), ('Novedad', 'Change')],
-            [(('3.0', '3.0'), ('**Seguridad · CrowdSec**' + ('' if d.bck else ': pestaña nueva con IP bloqueadas, gráfico por horas, motivos y avisos') + '; **asistente para crear formatos de correo** señalando textos de un correo de ejemplo; rejilla de copias (2.5)', '**Security · CrowdSec**' + ('' if d.bck else ': new tab with blocked IPs, hourly chart, reasons and alerts') + '; **wizard to create e-mail formats** by pointing at text in a sample e-mail; backup grid (2.5)')),
+            [(('3.2', '3.2'), ('**Avisos de actualización de imágenes Docker**' + ('' if d.bck else ' (pestaña Docker; el socket-proxy necesita `IMAGES: 1`)') + '; **Dispositivos** (código y QR por móvil en Personalizar) y la app **Atalaya** para Android (carpeta `android/`).', '**Docker image update notices**' + ('' if d.bck else ' (Docker tab; the socket-proxy needs `IMAGES: 1`)') + '; **Devices** (code and QR per phone under Customise) and the **Atalaya** Android app (`android/` folder).')),
+             (('3.0', '3.0'), ('**Seguridad · CrowdSec**' + ('' if d.bck else ': pestaña nueva con IP bloqueadas, gráfico por horas, motivos y avisos') + '; **asistente para crear formatos de correo** señalando textos de un correo de ejemplo; rejilla de copias (2.5)', '**Security · CrowdSec**' + ('' if d.bck else ': new tab with blocked IPs, hourly chart, reasons and alerts') + '; **wizard to create e-mail formats** by pointing at text in a sample e-mail; backup grid (2.5)')),
              (('2.4.x', '2.4.x'), ('Nueva imagen «Atalaya» (torre; escudo en BCKMon) con iconos por paleta y versión simplificada para tamaños pequeños; kiosko con «Estado copias» y «Detalle de copias»' + ('' if d.bck else '; **accesos fallidos a Proxmox** con tarjeta, alerta por Telegram y órdenes para dar el permiso') + '; carita del contador más pequeña; código depurado; guía de instalación.', 'New «Atalaya» image (tower; shield in BCKMon) with icons per palette and a simplified version for small sizes; kiosk with «Backup status» and «Backup detail»' + ('' if d.bck else '; **failed logins to Proxmox** with a card, a Telegram alert and commands to grant the permission') + '; smaller counter face; cleaned-up code; installation guide.')),
              (('2.3.x', '2.3.x'), ('Columna «Estado» con carita y contador (días, horas:minutos, minutos:segundos); tarjetas de Ajustes con banda de título; «Copias por mail» en su propia tarjeta; ficha de copia con carita y contador hacia la alarma; Tema primero en el menú. Cabecera con la navegación centrada; menú reordenado (Salir tras las opciones, Tema al final en una línea, enlace al manual); resumen semanal dentro de Notificaciones («Enviar resumen semanal»); alertas en una sola tarjeta; formatos de correo mejor explicados; copia de la aplicación primera en Backups; guías PDF actualizadas y la primera de BCKMon.', '«Status» column with face and counter (days, hours:minutes, minutes:seconds); settings cards with a title band; «Backups by mail» in its own card; backup sheet with a face and a counter towards the alarm; Theme first in the menu. Header with centred navigation; reordered menu (Log out after the options, Theme last on one line, manual link); weekly summary inside Notifications («Send weekly summary»); alerts in a single card; better-explained e-mail formats; application backup first in Backups; updated PDF guides and the first one for BCKMon.')),
              (('2.2.x', '2.2.x'), ('Copia automática de la aplicación a carpeta, NFS, SMB, SFTP, Dropbox, Google Drive y OneDrive; Ajustes reorganizados con pestañas de segundo nivel; la copia propia aparece en el panel Backups.', 'Automatic application backup to folder, NFS, SMB, SFTP, Dropbox, Google Drive and OneDrive; Settings reorganised with second-level tabs; the own backup shows in the Backups panel.')),
@@ -507,6 +533,8 @@ def build(ed, lang):
     if not d.bck:
         pve_authfail(d)
         pve_crowdsec(d)
+        pve_updates(d)
+    devices_chapter(d)
     alerts_user(d)
     kiosk_custom(d)
     d.h1('Anexo para administradores', 'Administrators\' appendix')

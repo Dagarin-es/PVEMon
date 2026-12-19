@@ -37,3 +37,8 @@ Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/
 - Seguridad · CrowdSec (solo PVEMon): `src/crowdsec/monitor.ts` (cliente LAPI, sondeo, historial, avisos propios), `src/routes/crowdsec.ts`, `public/security.js` (se carga bajo demanda). Sus avisos no cuelgan de ningún elemento: van por `dispatchAdmins` (notify.ts) y se mezclan en `/api/alerts` con `kind:'crowdsec'`.
 - Asistente de formatos de correo: `src/mail/wizard.ts` (analizar, patrón por contexto, probar con `parseMail`), rutas `/api/mail/wizard/*` en `src/routes/mail.ts`, interfaz `public/wizard.js`. Sin IA.
 - Probar CrowdSec sin servidor real: un LAPI simulado con `/health` y `/v1/decisions` (clave `X-Api-Key`).
+
+## Piezas de la 3.1 y 3.2
+- Avisos de actualización de imágenes Docker (solo PVEMon): `src/docker/registry.ts` (HEAD al manifiesto, token anónimo), `src/docker/updates.ts` (comprobación, aviso agrupado + recordatorio, estado en el ajuste `docker.updates.state`), rutas `/api/docker/updates*`. El socket-proxy necesita `IMAGES: 1`. Probado con registro y socket-proxy simulados; nunca con los reales.
+- Dispositivos: `src/api/devices.ts` (token `pvd_…`, solo se guarda el hash SHA-256), `src/routes/devices.ts` (`/api/devices`, canje `/api/auth/device`), sesiones con userAgent `dispositivo:<id>` que no pueden cambiar contraseña/2FA/dispositivos. `/api/health` devuelve `app` (edición).
+- App Android «Atalaya» en `android/` (Kotlin, WebView, paquete `es.dagarin.atalaya`). Se compila en GitHub con la etiqueta `atalaya-vX.Y.Z` (`.github/workflows/atalaya.yml`); las etiquetas `vX.Y.Z` son solo de la imagen Docker. Pasos en `android/INSTALAR.md`. La clave de firma (`android/crear-clave.sh`) nunca se sube al repositorio. Está en `.dockerignore`.

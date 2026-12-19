@@ -8,6 +8,7 @@ import { describeValue, pathOf } from '../alerts/engine.js';
 import { db, schema } from '../db/index.js';
 import { EDITION } from '../edition.js';
 import { csSummary } from '../crowdsec/monitor.js';
+import { activeUpdateEvent } from '../docker/updates.js';
 
 const { alertRules, alertEvents, elements } = schema;
 
@@ -45,8 +46,14 @@ export const alertRoutes: FastifyPluginAsync = async (app) => {
       id: e.id, state: e.end ? 'resolved' : 'firing', severity: e.severity, ruleName: e.title, elementId: 'crowdsec', elementName: 'CrowdSec', kind: 'crowdsec',
       path: 'Seguridad', text: e.text, startedAt: e.start, resolvedAt: e.end, snoozedUntil: null,
     });
+    // Docker: mientras haya contenedores con imagen nueva sale un aviso abierto (solo administradores)
+    const up = EDITION === 'pvemon' && req.user!.role === 'admin' ? activeUpdateEvent() : null;
+    const upShape = up ? [{
+      id: up.id, state: 'firing', severity: 'warning', ruleName: up.count === 1 ? '1 contenedor con imagen nueva' : `${up.count} contenedores con imagen nueva`,
+      elementId: 'docker-updates', elementName: 'Docker', kind: 'docker-updates', path: 'Docker', text: 'Hay actualizaciones de imágenes pendientes', startedAt: up.start, resolvedAt: null, snoozedUntil: null,
+    }] : [];
     return {
-      active: [...cs.active.map(csShape), ...active.filter(visible).filter((e) => !isSnoozed(e)).map(shape)],
+      active: [...upShape, ...cs.active.map(csShape), ...active.filter(visible).filter((e) => !isSnoozed(e)).map(shape)],
       snoozed: active.filter(visible).filter(isSnoozed).map(shape),
       recent: [...cs.recent.map(csShape), ...recent.filter(visible).map(shape)].sort((a, b) => (b.resolvedAt ?? 0) - (a.resolvedAt ?? 0)).slice(0, 50),
     };

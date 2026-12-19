@@ -1,10 +1,11 @@
 import { eq } from 'drizzle-orm';
-import type { FastifyPluginAsync } from 'fastify';
+import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import QRCode from 'qrcode';
 import { z } from 'zod';
 import { decrypt, encrypt } from '../crypto.js';
 import { newSecret, verifyTotp } from '../auth/totp.js';
 import { audit } from '../auth/audit.js';
+import { isDeviceSession } from '../api/devices.js';
 import { requireAuth } from '../auth/guard.js';
 import { DUMMY_HASH, MIN_PASSWORD_LENGTH, hashPassword, verifyPassword } from '../auth/password.js';
 import { COOKIE_NAME, SESSION_TTL_SEC, createSession, deleteSession, deleteUserSessions } from '../auth/sessions.js';
@@ -58,6 +59,13 @@ const noteFail = (u: string) => {
 
 const lastStep = new Map<string, number>(); // anti-reutilización de códigos
 const pending = new Map<string, { secret: string; exp: number }>(); // alta de 2FA a medias
+
+/** Cambiar la contraseña o el 2FA exige haber entrado con contraseña, no con el código de un dispositivo. */
+const noDevice = async (req: FastifyRequest, reply: FastifyReply) => {
+  await requireAuth(req, reply);
+  if (reply.sent) return;
+  if (isDeviceSession(req.sessionId)) return reply.code(403).send({ error: 'Esto solo se puede hacer entrando con tu contraseña' });
+};
 
 export const authRoutes: FastifyPluginAsync = async (app) => {
   app.post(
@@ -131,7 +139,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     return { ok: true };
   });
 
-  app.post('/auth/password', { preHandler: requireAuth }, async (req, reply) => {
+  app.post('/auth/password', { preHandler: noDevice }, async (req, reply) => {
     const body = passwordBody.safeParse(req.body);
     if (!body.success) {
       return reply.code(400).send({ error: `La nueva contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres` });
@@ -146,7 +154,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     return { ok: true };
   });
 
-  app.post('/auth/2fa/setup', { preHandler: requireAuth }, async (req, reply) => {
+  app.post('/auth/2fa/setup', { preHandler: noDevice }, async (req, reply) => {
     const u = req.user!;
     if (u.totpSecretEnc) return reply.code(400).send({ error: 'Ya está activada' });
     const secret = newSecret();
@@ -156,7 +164,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
   });
 
   const codeBody = z.object({ code: z.string().max(12), password: z.string().max(256).optional() });
-  app.post('/auth/2fa/enable', { preHandler: requireAuth }, async (req, reply) => {
+  app.post('/auth/2fa/enable', { preHandler: noDevice }, async (req, reply) => {
     const b = codeBody.safeParse(req.body);
     const p = pending.get(req.user!.id);
     const step = b.success && p && p.exp > Date.now() ? verifyTotp(p.secret, b.data.code.replace(/\s/g, '')) : null;
@@ -168,7 +176,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     return { ok: true };
   });
 
-  app.post('/auth/2fa/disable', { preHandler: requireAuth }, async (req, reply) => {
+  app.post('/auth/2fa/disable', { preHandler: noDevice }, async (req, reply) => {
     const b = codeBody.safeParse(req.body);
     const u = req.user!;
     if (!b.success || !u.totpSecretEnc || !(await verifyPassword(b.data.password ?? '', u.passwordHash)) ||

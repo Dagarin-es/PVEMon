@@ -1,6 +1,13 @@
 # PVEMon ChangeLog
 History rebuilt from the first numbered version. Most recent first.
 
+## 3.2.0 · 19/12/2026
+- **Docker image update notices (PVEMon only).** PVEMon compares the image of every running container with the one in its registry (Docker Hub, GHCR, lscr.io…) and notifies you **once** when there is a newer one; if another update shows up, the notice lists **all pending ones**. While any remain, a weekly reminder (configurable, or none). It arrives through your usual channels and stays open in Alerts until you update. On the Docker tab: an «Image updates» card (check every 6, 12 or 24 hours, «Check now», monitored containers only) and an «Update available» tag in the lists. PVEMon **updates nothing**: it only notifies.
+- **Important for this feature:** the socket-proxy of every Docker host now needs `IMAGES: 1` besides `CONTAINERS: 1` (the Docker tab shows the updated YAML). Without it that host reports «IMAGES=1 missing» and the rest keeps working. Stopped containers, digest-pinned ones, local images and private registries are skipped.
+- **Devices (PVEMon and BCKMon).** Under **Customise › Profile › Devices** you generate a code (and a QR) for every phone. With it an app signs in without user name or password; each device can be removed instantly. A device cannot change the password, 2FA or manage other devices. Only a fingerprint of the code is stored, never the code.
+- **Atalaya (Android APK) in the `android/` folder.** A wrapper around the web that connects to your PVEMon or BCKMon at the address you give it (for example the local one, over VPN) and, if it cannot connect, asks «Is your phone connected to the VPN?» with shortcuts to WireGuard or Tailscale. Built and signed on GitHub with the `atalaya-vX.Y.Z` tag; instructions in `android/INSTALAR.md`.
+- `/api/health` now reports the edition (`app`: pvemon or bckmon).
+
 ## 3.0.0 · 01/12/2026
 - **Security · CrowdSec (PVEMon only, administrators only).** New «Security» tab that reads your CrowdSec local API with a read-only bouncer key (stored encrypted and never shown again): IPs blocked now and new in 24 h, community list (count only), latest block, hourly chart of blocks with its own history (7, 30 or 90 days), breakdown by reason and an IP table with search. Summary card on the Status screen.
 - **Light on your network:** the state is checked every minute (a few bytes), the blocks every 5 minutes (1 to 15 as you like, a few KB) and the community list, which weighs several MB, is only counted at most every 6 hours.

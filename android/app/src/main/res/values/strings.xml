@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Atalaya</string>
+
+    <string name="setup_title">Conectar con tu servidor</string>
+    <string name="setup_intro">Escribe la dirección de PVEMon o BCKMon y el código del dispositivo. Lo creas en la web, en Personalizar › Dispositivos. También puedes escanear el QR.</string>
+    <string name="hint_url">Dirección (p. ej. 192.168.35.63:3000)</string>
+    <string name="hint_token">Código del dispositivo</string>
+    <string name="btn_connect">Conectar</string>
+    <string name="btn_scan">Escanear QR</string>
+    <string name="scan_prompt">Apunta al QR que sale en la web</string>
+    <string name="status_checking">Comprobando…</string>
+
+    <string name="err_invalid_url">La dirección no es válida.</string>
+    <string name="err_empty_token">Falta el código del dispositivo.</string>
+    <string name="err_vpn_title">No se puede conectar con el servidor</string>
+    <string name="err_vpn_msg">¿Tienes conectado el móvil a la VPN?\n\nSi tu servidor solo se abre desde casa, activa primero la VPN y vuelve a intentarlo.</string>
+    <string name="err_not_app">Esa dirección responde, pero no parece PVEMon ni BCKMon. Revisa la dirección y el puerto.</string>
+    <string name="err_unauthorized_title">Dispositivo no autorizado</string>
+    <string name="err_unauthorized">El código no es válido o el dispositivo ya se quitó. Crea uno nuevo en la web (Personalizar › Dispositivos).</string>
+    <string name="err_throttle">Demasiados intentos. Espera un minuto y vuelve a probar.</string>
+    <string name="err_other">El servidor respondió con un error (%1$s).</string>
+    <string name="detail_label">Detalle: %1$s</string>
+
+    <string name="btn_retry">Reintentar</string>
+    <string name="btn_vpn">Abrir la app de VPN</string>
+    <string name="btn_change">Cambiar dirección o código</string>
+</resources>

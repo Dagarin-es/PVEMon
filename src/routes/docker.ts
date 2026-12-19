@@ -6,6 +6,7 @@ import { requireAdmin } from '../auth/guard.js';
 import { validHost } from '../docker/client.js';
 import { DEFAULT_PORT, autodetectServer, detectIpFor, markChildrenMissing, scanDockerForServer, syncEndpoint } from '../docker/discovery.js';
 import { db, schema } from '../db/index.js';
+import { checkUpdates, getUpCfg, saveUpCfg, updatesSummary } from '../docker/updates.js';
 
 const { elements, dockerEndpoints, servers } = schema;
 
@@ -85,5 +86,24 @@ export const dockerRoutes: FastifyPluginAsync = async (app) => {
     }
     audit(req.user!.id, 'docker.detect', undefined, { added });
     return { added, endpoints };
+  });
+
+  /* Actualizaciones de imágenes: estado, ajustes y comprobación a demanda */
+  app.get('/docker/updates', { preHandler: requireAdmin }, async () => updatesSummary());
+  app.put('/docker/updates/config', { preHandler: requireAdmin }, async (req, reply) => {
+    const b = z.object({
+      enabled: z.boolean(), everyHours: z.union([z.literal(6), z.literal(12), z.literal(24)]),
+      remindDays: z.number().int().min(0).max(90), onlyMonitored: z.boolean(),
+    }).safeParse(req.body);
+    if (!b.success) return reply.code(400).send({ error: 'Datos no válidos' });
+    saveUpCfg({ ...getUpCfg(), ...b.data });
+    audit(req.user!.id, 'docker.updates.config', undefined, b.data);
+    return updatesSummary();
+  });
+  app.post('/docker/updates/check', { preHandler: requireAdmin }, async (req, reply) => {
+    const r = await checkUpdates(true);
+    if (!r.ok) return reply.code(409).send({ error: r.message });
+    audit(req.user!.id, 'docker.updates.check');
+    return updatesSummary();
   });
 };

@@ -32,9 +32,9 @@ async function get(ep: Endpoint, path: string, timeoutMs = 6000): Promise<{ stat
   }
 }
 
-async function getJson<T>(ep: Endpoint, path: string): Promise<T> {
+async function getJson<T>(ep: Endpoint, path: string, need = 'CONTAINERS=1'): Promise<T> {
   const r = await get(ep, path);
-  if (r.status === 403) throw new DockerError('El socket-proxy no permite esta consulta: falta CONTAINERS=1');
+  if (r.status === 403) throw new DockerError(`El socket-proxy no permite esta consulta: falta ${need}`);
   if (r.status !== 200) throw new DockerError(`Docker respondió ${r.status}`);
   try { return JSON.parse(r.text) as T; } catch { throw new DockerError('Respuesta no válida de Docker'); }
 }
@@ -68,6 +68,19 @@ export interface DockerStats {
 }
 export const stats = (ep: Endpoint, id: string) =>
   getJson<DockerStats>(ep, `/containers/${encodeURIComponent(id)}/stats?stream=false&one-shot=true`);
+
+/** Imagen con la que se creó el contenedor (tal como la escribió el usuario) y el ID de la imagen que usa ahora. */
+export interface DockerImageRef { ref: string; imageId: string }
+export async function containerImage(ep: Endpoint, id: string): Promise<DockerImageRef> {
+  const j = await getJson<{ Image?: string; Config?: { Image?: string } }>(ep, `/containers/${encodeURIComponent(id)}/json`);
+  return { ref: j.Config?.Image ?? '', imageId: j.Image ?? '' };
+}
+
+/** Resúmenes (digests) que tiene una imagen local. Necesita IMAGES=1 en el socket-proxy. */
+export async function imageDigests(ep: Endpoint, imageId: string): Promise<string[]> {
+  const j = await getJson<{ RepoDigests?: string[] | null }>(ep, `/images/${encodeURIComponent(imageId)}/json`, 'IMAGES=1');
+  return (j.RepoDigests ?? []).map((d) => d.split('@')[1] ?? '').filter((d) => /^sha256:[a-f0-9]{64}$/.test(d));
+}
 
 /** Nombre de un contenedor sin la barra inicial que pone Docker. */
 export const containerName = (c: DockerListItem) => (c.Names[0] ?? c.Id.slice(0, 12)).replace(/^\//, '');

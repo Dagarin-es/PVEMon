@@ -1,6 +1,13 @@
 # ChangeLog de PVEMon
 Historial reconstruido desde la primera versión numerada. Lo más reciente, primero.
 
+## 3.2.0 · 19/12/2026
+- **Avisos de actualización de imágenes Docker (solo PVEMon).** PVEMon compara la imagen de cada contenedor en marcha con la del registro (Docker Hub, GHCR, lscr.io…) y te avisa **una vez** cuando hay una nueva; si aparece otra actualización, el aviso lista **todas las pendientes**. Mientras queden pendientes, un recordatorio semanal (configurable, o ninguno). Llega por tus canales de siempre y queda abierto en Alertas hasta que actualices. En la pestaña Docker, tarjeta «Actualizaciones de imágenes» (comprobar cada 6, 12 o 24 horas, «Comprobar ahora», solo contenedores vigilados) y etiqueta «Actualización disponible» en las listas. PVEMon **no actualiza nada**: solo avisa.
+- **Importante para esta función:** el socket-proxy de cada máquina Docker necesita ahora `IMAGES: 1` además de `CONTAINERS: 1` (la pestaña Docker te enseña el YAML actualizado). Sin ello, esa máquina dice «falta IMAGES=1» y el resto sigue funcionando. Se omiten los contenedores parados, los fijados por digest, las imágenes locales y los registros privados.
+- **Dispositivos (PVEMon y BCKMon).** En **Personalizar › Perfil › Dispositivos** generas un código (y un QR) por cada móvil. Con él, una app entra sin usuario ni contraseña; cada dispositivo se puede quitar al instante. Un dispositivo no puede cambiar la contraseña, el 2FA ni gestionar otros dispositivos. Solo se guarda una huella del código, nunca el código.
+- **Atalaya (APK de Android) en la carpeta `android/`.** Envoltorio de la web que se conecta a tu PVEMon o BCKMon por la dirección que le des (por ejemplo la local, por VPN) y, si no puede conectar, te pregunta «¿Tienes conectado el móvil a la VPN?» con atajos a WireGuard o Tailscale. Se compila y firma en GitHub con la etiqueta `atalaya-vX.Y.Z`; instrucciones en `android/INSTALAR.md`.
+- `/api/health` indica ahora la edición (`app`: pvemon o bckmon).
+
 ## 3.0.0 · 01/12/2026
 - **Seguridad · CrowdSec (solo PVEMon, solo administradores).** Pestaña nueva «Seguridad» que lee la API local de tu CrowdSec con una clave de bouncer de solo lectura (se guarda cifrada y no se vuelve a mostrar): IP bloqueadas ahora y nuevas en 24 h, lista de la comunidad (solo el número), último bloqueo, gráfico de bloqueos por hora con historial propio (7, 30 o 90 días), reparto por motivo y tabla de IP con buscador. Tarjeta resumen en Estado.
 - **Poca carga para tu red:** el estado se consulta cada minuto (unos bytes), los bloqueos cada 5 minutos (1 a 15 a tu gusto, unos pocos KB) y la lista de la comunidad, que pesa varios MB, solo se cuenta como mucho cada 6 horas.
