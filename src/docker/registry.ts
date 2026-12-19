@@ -46,6 +46,8 @@ async function head(url: string, auth?: string, hops = 0): Promise<{ status: num
     method: 'HEAD', headers: { ...UA, accept: ACCEPT, ...(auth ? { authorization: 'Bearer ' + auth } : {}) },
     headersTimeout: 10_000, bodyTimeout: 10_000,
   });
+  // un HEAD no trae cuerpo: se cierra sin esperar; sin este manejador el «abort» del cierre tumbaba todo el proceso
+  res.body.on('error', () => undefined);
   res.body.destroy();
   const loc = res.headers.location;
   if ([301, 302, 307, 308].includes(res.statusCode) && typeof loc === 'string' && hops < 3 && loc.startsWith('https://')) return head(loc, auth, hops + 1);

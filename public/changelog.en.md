@@ -1,6 +1,9 @@
 # PVEMon ChangeLog
 History rebuilt from the first numbered version. Most recent first.
 
+## 3.2.1 · 19/12/2026
+- **Important fix for 3.2.0:** while checking Docker images, PVEMon could shut itself down and restart (the container showed as «exited with code 1»). Fixed. If you installed 3.2.0, please update.
+
 ## 3.2.0 · 19/12/2026
 - **Docker image update notices (PVEMon only).** PVEMon compares the image of every running container with the one in its registry (Docker Hub, GHCR, lscr.io…) and notifies you **once** when there is a newer one; if another update shows up, the notice lists **all pending ones**. While any remain, a weekly reminder (configurable, or none). It arrives through your usual channels and stays open in Alerts until you update. On the Docker tab: an «Image updates» card (check every 6, 12 or 24 hours, «Check now», monitored containers only) and an «Update available» tag in the lists. PVEMon **updates nothing**: it only notifies.
 - **Important for this feature:** the socket-proxy of every Docker host now needs `IMAGES: 1` besides `CONTAINERS: 1` (the Docker tab shows the updated YAML). Without it that host reports «IMAGES=1 missing» and the rest keeps working. Stopped containers, digest-pinned ones, local images and private registries are skipped.
