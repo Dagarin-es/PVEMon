@@ -10,6 +10,8 @@ Un solo código, dos ediciones: **PVEMon** (monitor de nodos Proxmox, VMs, LXC, 
 - No subas nada a GitHub tú mismo salvo que lo pida expresamente.
 - No se usará IA dentro de la app (decidido el 01/12/2026).
 - Usa Mac y Edge; el servidor es el LXC PVEMON (`/opt/pvemon`, `/opt/bckmon`).
+- No toques `/opt/pvemon/data`, `/opt/bckmon/data` ni los `.env` sin preguntar. Sin claves en el chat: las pone él en Ajustes o como secretos de GitHub.
+- Cada cambio de texto visible lleva su traducción en `public/i18n/en.json` (pantalla) o `en-server.json` (servidor).
 
 ## Pila
 - Node 22, Fastify, drizzle + SQLite (config.db y metrics.db en `data/`), TypeScript (`npm run build`, `npm run typecheck`).
@@ -39,9 +41,36 @@ Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/
 - Probar CrowdSec sin servidor real: un LAPI simulado con `/health` y `/v1/decisions` (clave `X-Api-Key`).
 
 ## Marca de familia (3.3)
-- «Centinela» es la marca paraguas (PVEMon, BCKMon, Atalaya), «por Dagarin». Texto largo: «De la familia Centinela · por Dagarin» / «Part of the Centinela family · by Dagarin». Texto corto: «Centinela · por Dagarin». Solo textos: los iconos, colores y nombres técnicos no cambian.
+- «Centinela» es la marca paraguas (PVEMon, BCKMon, Atalaya), «por Dagarin». Desde la 3.4.0 el texto es **«Parte de Centinela · por Dagarin»** (EN «Part of Centinela · by Dagarin») acompañado del **icono de Centinela** (`docs/brand/centinela.svg`, `public/centinela.svg`): en login, pie del menú, README, portada y pies del manual, landing y pantallas de Atalaya.
 
 ## Piezas de la 3.1 y 3.2
 - Avisos de actualización de imágenes Docker (solo PVEMon): `src/docker/registry.ts` (HEAD al manifiesto, token anónimo), `src/docker/updates.ts` (comprobación, aviso agrupado + recordatorio, estado en el ajuste `docker.updates.state`), rutas `/api/docker/updates*`. El socket-proxy necesita `IMAGES: 1`. Probado con registro y socket-proxy simulados; nunca con los reales.
 - Dispositivos: `src/api/devices.ts` (token `pvd_…`, solo se guarda el hash SHA-256), `src/routes/devices.ts` (`/api/devices`, canje `/api/auth/device`), sesiones con userAgent `dispositivo:<id>` que no pueden cambiar contraseña/2FA/dispositivos. `/api/health` devuelve `app` (edición).
 - App Android «Atalaya» en `android/` (Kotlin, WebView, paquete `es.dagarin.atalaya`). Se compila en GitHub con la etiqueta `atalaya-vX.Y.Z` (`.github/workflows/atalaya.yml`); las etiquetas `vX.Y.Z` son solo de la imagen Docker. Pasos en `android/INSTALAR.md`. La clave de firma (`android/crear-clave.sh`) nunca se sube al repositorio. Está en `.dockerignore`.
+
+## Cómo lo despliega Daniel
+- Deja UN solo `pvemon-vX.Y.Z.zip` en `/opt` del LXC y ejecuta `bash /opt/actualizar.sh` (copia en `tools/actualizar.sh`): construye `pvemon-local` y `bckmon-local`, recrea los contenedores y, si él acepta, sube código y etiqueta `vX.Y.Z` a GitHub (clones en `/root/pvemon-repo` y `/root/bckmon-repo`; el flujo `docker.yml` publica la imagen en Docker Hub `dagarines/*`).
+- Atalaya (APK) aparte: etiqueta `atalaya-vX.Y.Z` en el repositorio; clave de firma creada con `android/crear-clave.sh` en `/root/atalaya-clave/` (fuera del repo) y guardada en Vaultwarden; secretos de GitHub `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`.
+- Docker se monitoriza con docker-socket-proxy (`CONTAINERS: 1` e `IMAGES: 1`).
+
+## Entorno de pruebas (la nube de Claude)
+- `npm install --ignore-scripts` (better-sqlite3 trae binarios; compilar falla). Pruebas con `npx tsx`. Sin internet salvo registros de paquetes: nunca se prueban registros Docker, Proxmox, NAS ni CrowdSec reales; se simulan y se dice qué NO se verificó.
+- Servidores de prueba: `DATA_DIR`, `SECRET_KEY=$(openssl rand -base64 32)`, `PORT`, y `EDITION=bckmon` para la otra edición; admin con `npx tsx src/cli.ts create-admin admin` (muestra la contraseña una vez). Playwright con Chromium en `/opt/pw-browsers/chromium-*/chrome-linux64/chrome`; selector de login `input[autocomplete="username"]`.
+- Android: JDK 17/21, Gradle 8.x y SDK 34 se instalan desde dl.google.com / maven (acceso permitido). `gradle testDebugUnitTest assembleDebug` dentro de `android/`.
+- Manual: `python3 tools/manual/build_manual.py <salida>` (≈3 min). La portada se convierte en imagen a propósito: las sombras y transparencias de un PDF salen como recuadros grises en Vista Previa de macOS. No uses `box-shadow` con desenfoque en los PDF.
+- No uses `rm -rf *` ni comodines con `cd`: la herramienta de la nube lo bloquea; usa rutas completas.
+
+## Marca y textos
+- Familia **Centinela**: icono = anillo de tres colores con faro. PVEMon = faro dentro de hexágono (`docs/brand/pvemon.svg`; el generador `tools/palette-icons.py` lo pinta en las 5 paletas). BCKMon conserva su escudo y Atalaya su icono de torre con ondas.
+- Landing de dagarin.es (widget HTML de Elementor): `docs/landing/landing-PVEMon.html`. Los PDF del manual (`PVEMon-BCKMon-Manual.pdf` y `-EN.pdf`) se suben a `wp-content/uploads/pvemon/` (o su URL en `manual`/`manualEn` de `PVEMON_CONFIG`).
+- Cuando cambie algo visible: actualizar también la landing (funciones, hoja de ruta, preguntas) y el manual.
+
+## Iconos y anclas (3.4.0)
+- `python3 -I tools/palette-icons.py` regenera todos los iconos de PVEMon/BCKMon (necesita Playwright). Las PNG de marca (32/180/192/512/1024) están en `docs/brand/`.
+- Landing: anclas `#app-pvemon`, `#app-bckmon`, `#app-atalaya` y `#centinela` (la página DagaLab enlaza a ellas: `<URL de la landing>#app-atalaya`). El `#pvemon` del contenedor es solo CSS, no es ancla.
+- Docker › Actualizaciones: ajuste `arcaneUrl` (solo enlace; PVEMon no llama a Arcane). Dispositivos: enlace de descarga de Atalaya (página de Releases de GitHub).
+- Las capturas de pantalla del manual y de la landing (`tools/manual/shots*`) son anteriores a la 3.4.0 y muestran el icono antiguo en la cabecera: pendiente recapturarlas.
+
+## Estado de lo no verificado (a 26/12/2026)
+- Probado por Daniel en real: 3.2.x instalada, avisos de imágenes Docker y Atalaya en el móvil.
+- Sigue sin probarse con su CrowdSec real (3.0.0).

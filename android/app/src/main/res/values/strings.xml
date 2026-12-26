@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Atalaya</string>
+    <string name="family">Parte de Centinela · por Dagarin</string>
 
     <string name="setup_title">Conectar con tu servidor</string>
     <string name="setup_intro">Escribe la dirección de PVEMon o BCKMon y el código del dispositivo. Lo creas en la web, en Personalizar › Dispositivos. También puedes escanear el QR.</string>

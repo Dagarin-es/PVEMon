@@ -1357,6 +1357,12 @@
  "Código": "Code",
  "Copiar código": "Copy code",
  "Añadir dispositivo": "Add device",
- "Centinela · por Dagarin · © 2026": "Centinela · by Dagarin · © 2026",
- "Centinela · por Dagarin": "Centinela · by Dagarin"
+ "Parte de Centinela · por Dagarin · © 2026": "Part of Centinela · by Dagarin · © 2026",
+ "Parte de Centinela · por Dagarin": "Part of Centinela · by Dagarin",
+ "Dirección de Arcane": "Arcane address",
+ "Dirección de Arcane (opcional)": "Arcane address (optional)",
+ "Descargar Atalaya (APK)": "Download Atalaya (APK)",
+ "Busca el fichero Atalaya-X.Y.Z.apk en la última versión de Atalaya.": "Look for the file Atalaya-X.Y.Z.apk in the latest Atalaya release.",
+ "Abrir Arcane": "Open Arcane",
+ "Para actualizar, usa tu gestor de contenedores. Si pones aquí la dirección de Arcane, aparece un botón para abrirlo (PVEMon no lo llama ni le da órdenes).": "To update, use your container manager. If you enter the Arcane address here, a button to open it appears (PVEMon never calls it or sends it commands)."
 }

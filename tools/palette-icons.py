@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Genera los logos «Atalaya» (torre) de cada edición y paleta:
-  - PVEMon: torre con anillo discontinuo y ondas.   - BCKMon: torre dentro de un escudo.
+  - PVEMon: faro dentro de un hexágono (diseño P1, 3.4.0).   - BCKMon: torre dentro de un escudo.
 Salida: public/palettes/<edición>/<paleta>/ (icon.svg, icon-192/512, apple-touch-icon, favicon-32/48, badge-96),
 más los de origen: public/ (PVEMon · aurora) y public/editions/bckmon/ (BCKMon · lima).
 Los iconos grandes usan el diseño completo; el favicon y la insignia monocroma usan una versión simplificada (formas gruesas, sin anillo).
@@ -48,7 +48,29 @@ def content(ed, pal, bold):
     return (f'<path d="{SH}" transform="translate(54 55) scale(1.72)" fill="none" stroke="{G}" stroke-width="1.9" stroke-linejoin="round"/>'
             f'<g transform="translate(54 58) scale(.88) translate(-54 -58)">{tower_old(G, g1)}</g>'), (54, 56, .62)
 
+
+def hexa(pal, bold=False, full=False):  # PVEMon 3.4: hexágono + faro, en coordenadas 64x64 (diseño P1 de Daniel)
+    g1, g2, b1, b2 = PAL[pal]
+    G = 'url(#g)'
+    if bold:   # favicon: trazos más gruesos y sin base
+        hexs = f'<polygon points="32,6.5 54.2,19.25 54.2,44.75 32,57.5 9.8,44.75 9.8,19.25" fill="none" stroke="{G}" stroke-width="5.2" stroke-linejoin="round"/>'
+        tw = (f'<g transform="translate(32 33) scale(1.05)"><path d="M-6 14 L-3.6 -3 H3.6 L6 14 Z" fill="{G}"/><rect x="-4.6" y="-9.6" width="9.2" height="5.6" rx="1.2" fill="{g1}"/>'
+              f'<path d="M-6.2 -9.6 L0 -15.4 L6.2 -9.6 Z" fill="{G}"/></g>')
+    else:
+        hexs = f'<polygon points="32.0,9.0 51.9,20.5 51.9,43.5 32.0,55.0 12.1,43.5 12.1,20.5" fill="none" stroke="{G}" stroke-width="2.6" stroke-linejoin="round"/>'
+        tw = (f'<g transform="translate(32 32.5) scale(1.05)"><path d="M-5 14 L-2.8 -3 H2.8 L5 14 Z" fill="{G}"/><rect x="-3.6" y="-9" width="7.2" height="5" rx="1" fill="{g1}"/>'
+              f'<path d="M-5 -9 L0 -14 L5 -9 Z" fill="{G}"/><rect x="-8" y="14" width="16" height="2.4" rx="1.2" fill="{G}" fill-opacity=".75"/></g>')
+    bg = ('<rect width="64" height="64" fill="url(#r)"/>' if full else
+          '<rect x="1" y="1" width="62" height="62" rx="15" fill="url(#r)" stroke="url(#g)" stroke-opacity=".5" stroke-width="1.2"/>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset=".12" stop-color="{g1}"/>'
+            f'<stop offset=".88" stop-color="{g2}"/></linearGradient><radialGradient id="r" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="{b1}"/><stop offset="1" stop-color="{b2}"/></radialGradient></defs>{bg}{hexs}{tw}</svg>')
+
+def hexa_badge():  # silueta blanca (solo cuenta la transparencia)
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 6.5 44 49.5"><polygon points="32,8 52.4,19.8 52.4,43.4 32,55.2 11.6,43.4 11.6,19.8" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>'
+            '<g transform="translate(32 32.5) scale(1.05)"><path d="M-6 14 L-3.6 -3 H3.6 L6 14 Z" fill="#fff"/><rect x="-4.6" y="-9.6" width="9.2" height="5.6" rx="1.2" fill="#fff"/><path d="M-6.2 -9.6 L0 -15.4 L6.2 -9.6 Z" fill="#fff"/></g></svg>')
+
 def svg(ed, pal, bold=False, full=False):
+    if ed == 'pvemon': return hexa(pal, bold, full)
     g1, g2, b1, b2 = PAL[pal]
     c, (cx, cy, k) = content(ed, pal, bold)
     bg = ('<rect width="64" height="64" fill="url(#r)"/>' if full else
@@ -58,9 +80,8 @@ def svg(ed, pal, bold=False, full=False):
             f'{bg}<g transform="translate(32 32) scale({k}) translate(-{cx} -{cy})">{c}</g></svg>')
 
 def badge(ed):  # silueta blanca para la insignia de notificaciones (solo cuenta la transparencia)
-    if ed == 'pvemon':
-        body = f'{tower_bold("#fff", "#fff")}{waves_bold("#fff")}'
-    else:
+    if ed == 'pvemon': return hexa_badge()
+    if True:
         body = (f'<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="108" height="108"><rect width="108" height="108" fill="#fff"/><g transform="translate(54 53) scale(.74) translate(-54 -56)">{tower_bold("#000", "#000")}</g></mask>'
                 f'<g mask="url(#m)"><path d="{SH}" transform="translate(54 56) scale(1.72)" fill="#fff"/></g>')
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 18 64 72">{body}</svg>'

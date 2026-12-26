@@ -8,7 +8,7 @@ distinta de las de PVEMon (`vX.Y.Z`): subir una versión de PVEMon no compila la
    Guarda `atalaya.jks` y su contraseña en Vaultwarden. Si pierdes la clave no podrás actualizar la app.
 3. Secretos en GitHub (repositorio de PVEMon › Settings › Secrets and variables › Actions › New repository secret):
    `ANDROID_KEYSTORE_BASE64` (contenido de `atalaya.jks.base64`), `ANDROID_KEYSTORE_PASSWORD` (contenido de `atalaya-clave.txt`) y `ANDROID_KEY_ALIAS` = `atalaya`.
-4. Etiqueta: `git tag atalaya-v0.1.0` y `git push origin atalaya-v0.1.0` (o créala desde GitHub › Releases).
-5. En unos 5 minutos aparece `Atalaya-0.1.0.apk` en Releases. Instálala en el móvil.
+4. Etiqueta: `git tag atalaya-v0.1.1` y `git push origin atalaya-v0.1.1` (o créala desde GitHub › Releases).
+5. En unos 5 minutos aparece `Atalaya-0.1.1.apk` en Releases. Instálala en el móvil.
 6. Emparejar: web › Personalizar › Dispositivos › Añadir dispositivo, y en la app «Escanear QR».
 

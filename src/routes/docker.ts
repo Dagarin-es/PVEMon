@@ -94,6 +94,8 @@ export const dockerRoutes: FastifyPluginAsync = async (app) => {
     const b = z.object({
       enabled: z.boolean(), everyHours: z.union([z.literal(6), z.literal(12), z.literal(24)]),
       remindDays: z.number().int().min(0).max(90), onlyMonitored: z.boolean(),
+      // enlace opcional a Arcane (solo http/https; PVEMon nunca llama a esa dirección, solo la ofrece como botón)
+      arcaneUrl: z.string().trim().max(300).refine(u => u === '' || /^https?:\/\/[^\s<>"']+$/i.test(u)).optional(),
     }).safeParse(req.body);
     if (!b.success) return reply.code(400).send({ error: 'Datos no válidos' });
     saveUpCfg({ ...getUpCfg(), ...b.data });

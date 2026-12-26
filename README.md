@@ -2,7 +2,7 @@
 
 🇬🇧 English · 🇪🇸 [Castellano](README.es.md)
 
-*Part of the Centinela family · by Dagarin*
+<img src="https://raw.githubusercontent.com/Dagarin-es/PVEMon/main/docs/brand/centinela-32.png" width="20" height="20" alt="Centinela"> *Part of Centinela · by Dagarin*
 
 **PVE nodes and Backups monitor.** A read-only PWA to watch Proxmox servers, their virtual machines, LXC and
 Docker containers, disk health and backups, with notifications through push, email, Telegram, webhook and

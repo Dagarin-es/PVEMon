@@ -18,8 +18,8 @@ import { parseRef, remoteDigest, type ImageRef, type RemoteResult } from './regi
 
 const { elements, dockerEndpoints } = schema;
 
-export interface UpCfg { enabled: boolean; everyHours: 6 | 12 | 24; remindDays: number; onlyMonitored: boolean }
-export const UP_DEFAULT: UpCfg = { enabled: true, everyHours: 12, remindDays: 7, onlyMonitored: false };
+export interface UpCfg { enabled: boolean; everyHours: 6 | 12 | 24; remindDays: number; onlyMonitored: boolean; arcaneUrl: string }
+export const UP_DEFAULT: UpCfg = { enabled: true, everyHours: 12, remindDays: 7, onlyMonitored: false, arcaneUrl: '' };
 export const getUpCfg = (): UpCfg => ({ ...UP_DEFAULT, ...(getSetting<Partial<UpCfg>>('docker.updates') ?? {}) });
 export const saveUpCfg = (c: UpCfg) => { setSetting('docker.updates', c); };
 

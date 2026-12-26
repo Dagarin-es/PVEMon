@@ -1,6 +1,11 @@
 # ChangeLog de PVEMon
 Historial reconstruido desde la primera versión numerada. Lo más reciente, primero.
 
+## 3.4.0 · 26/12/2026
+- **Iconos nuevos.** PVEMon estrena icono (un faro dentro de un hexágono) en la web, la app instalada, la pestaña del navegador, las notificaciones, el manual y la web del proyecto. BCKMon conserva el suyo. Si usas la app instalada, el icono se actualiza al volver a abrirla; en el móvil puede que tengas que reinstalarla para verlo.
+- **«Parte de Centinela».** Junto al icono de la familia Centinela (PVEMon, BCKMon y Atalaya), en la pantalla de entrada y en el pie del menú, con «por Dagarin». La app Atalaya muestra lo mismo (versión 0.1.1).
+- **Botón «Abrir Arcane»** en Docker › Actualizaciones de imágenes. Si pones la dirección de tu Arcane (opcional), aparece un botón para abrirlo y actualizar desde ahí. PVEMon sigue sin tocar Docker: solo mira y avisa.
+
 ## 3.3.0 · 19/12/2026
 - **Nueva marca de familia: Centinela.** PVEMon, BCKMon y Atalaya pasan a ser «de la familia Centinela, por Dagarin». Solo cambian textos: aparece en la pantalla de entrada, en el menú, en los README y en el manual (portada y pie). Iconos, colores y nombres de las aplicaciones siguen igual, y nada cambia en tus instalaciones, imágenes Docker ni en la app Atalaya.
 

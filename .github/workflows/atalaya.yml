@@ -1,6 +1,6 @@
 name: Atalaya (Android)
 
-# Al subir una etiqueta atalaya-v0.1.0 (por ejemplo) compila la APK firmada de la carpeta android/ y la adjunta a la Release.
+# Al subir una etiqueta atalaya-v0.1.1 (por ejemplo) compila la APK firmada de la carpeta android/ y la adjunta a la Release.
 # Las etiquetas vX.Y.Z son de PVEMon (imagen Docker) y no pasan por aquí.
 on:
   push:
