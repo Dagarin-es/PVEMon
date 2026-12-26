@@ -26,4 +26,24 @@
     <string name="btn_retry">Retry</string>
     <string name="btn_vpn">Open the VPN app</string>
     <string name="btn_change">Change address or code</string>
+
+    <string name="w_description">Your server at a glance</string>
+    <string name="w_refresh">Refresh</string>
+    <string name="w_vpn_icon">VPN</string>
+    <string name="w_nodes">Nodes</string>
+    <string name="w_backups">Backups</string>
+    <string name="w_alerts">Alerts</string>
+    <string name="w_active">active</string>
+    <string name="w_guests">VM %1$d/%2$d</string>
+    <string name="w_with_error">%1$d failed</string>
+    <string name="w_bad_backups">Failed backups</string>
+    <string name="w_off">Off</string>
+    <string name="w_disconnected">%1$s disconnected</string>
+    <string name="w_connect_vpn">Connect to the VPN or your local network</string>
+    <string name="w_last">Last data: %1$s</string>
+    <string name="w_open_vpn">Open VPN</string>
+    <string name="w_close">Close</string>
+    <string name="w_not_configured">Open Atalaya to connect</string>
+    <string name="w_no_data">No data yet. Tap ↻</string>
+    <string name="w_old_server">Update the server to 3.6.0 to see the widget</string>
 </resources>

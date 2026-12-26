@@ -50,7 +50,7 @@ header::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px
 .pill{font:500 11.5px/1 var(--sans);padding:6px 10px;border:1px solid currentColor;border-radius:999px;white-space:nowrap;color:var(--mu)}
 .pill.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 11%,transparent)}.pill.cr{color:var(--cr);background:color-mix(in srgb,var(--cr) 12%,transparent)}.pill.wa{color:var(--wa);background:color-mix(in srgb,var(--wa) 12%,transparent)}
 .menuwrap{position:relative}
-.menu{position:absolute;right:0;top:calc(100% + 10px);min-width:230px;background:var(--card);border:1px solid var(--bd2);border-radius:10px;box-shadow:var(--shadow),0 0 0 1px color-mix(in srgb,var(--ac) 10%,transparent);padding:6px;display:none;z-index:30}
+.menu{position:absolute;right:0;top:calc(100% + 10px);min-width:230px;background:var(--card);border:1px solid var(--bd2);border-radius:10px;box-shadow:var(--shadow),0 0 0 1px color-mix(in srgb,var(--ac) 10%,transparent);padding:6px;display:none;z-index:30;max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain}
 .menu.open{display:block}
 .menu button{display:flex;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;gap:10px;color:var(--tx);min-height:44px;align-items:center;border-radius:6px;font:500 13.5px var(--sans)}
 .menu button:hover,.menu button:focus-visible{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);box-shadow:none}
@@ -743,3 +743,5 @@ header>.topnav{justify-self:center}
 .fam{margin:-4px 0 14px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;justify-content:flex-start;gap:7px}.cin{display:inline-block;vertical-align:middle;margin-right:6px;border-radius:5px}.fam .cin{margin-right:0}
 
 .dl{display:inline-flex;align-items:center;gap:10px;margin:10px 0 4px;padding:8px 14px 8px 10px;border:1px solid var(--bd2);border-radius:12px;text-decoration:none;color:var(--ac);font-weight:600}.dl img{border-radius:8px}.dl .dlk{font-size:18px}.dl:hover{border-color:var(--ac)}
+/* 3.6.0 · insignia DagaLab (fondo blanco: el logo lleva texto oscuro) */
+.dlw{display:flex;justify-content:flex-start;padding:2px 0 8px}.menu .dlw{justify-content:flex-start;padding:0 10px 8px}.dlab{display:inline-flex;background:#fff;border-radius:999px;padding:4px 12px}.dlab img{display:block;width:69px;height:18px}

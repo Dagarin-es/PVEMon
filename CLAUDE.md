@@ -50,7 +50,7 @@ Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/
 - App Android «Atalaya» en `android/` (Kotlin, WebView, paquete `es.dagarin.atalaya`). Se compila en GitHub con la etiqueta `atalaya-vX.Y.Z` (`.github/workflows/atalaya.yml`); las etiquetas `vX.Y.Z` son solo de la imagen Docker. Pasos en `android/INSTALAR.md`. La clave de firma (`android/crear-clave.sh`) nunca se sube al repositorio. Está en `.dockerignore`.
 
 ## Cómo lo despliega Daniel
-- Deja UN solo `pvemon-vX.Y.Z.zip` en `/opt` del LXC y ejecuta `bash /opt/actualizar.sh` (copia en `tools/actualizar.sh`): construye `pvemon-local` y `bckmon-local`, recrea los contenedores y, si él acepta, sube código y etiqueta `vX.Y.Z` a GitHub (clones en `/root/pvemon-repo` y `/root/bckmon-repo`; el flujo `docker.yml` publica la imagen en Docker Hub `dagarines/*`).
+- Deja UN solo `pvemon-vX.Y.Z.zip` en `/opt` del LXC y ejecuta `bash /opt/actualizar.sh` (copia en `tools/actualizar.sh`): construye `pvemon-local` y `bckmon-local`, recrea los contenedores y sube sin preguntar código y etiqueta `vX.Y.Z` a GitHub (clones en `/root/pvemon-repo` y `/root/bckmon-repo`; el flujo `docker.yml` publica la imagen en Docker Hub `dagarines/*`).
 - Atalaya (APK) aparte: etiqueta `atalaya-vX.Y.Z` en el repositorio; clave de firma creada con `android/crear-clave.sh` en `/root/atalaya-clave/` (fuera del repo) y guardada en Vaultwarden; secretos de GitHub `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`.
 - Docker se monitoriza con docker-socket-proxy (`CONTAINERS: 1` e `IMAGES: 1`).
 
@@ -69,6 +69,13 @@ Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/
 ## Despliegue y GitHub (desde 26/12/2026)
 - `bash /opt/actualizar.sh` (root, sin sudo) no pregunta nada: construye, recrea contenedores y sube a GitHub (main + vX.Y.Z en PVEMon y BCKMon; betas a `beta`). Si la versión de Atalaya (`android/app/build.gradle.kts`, `appVersion`) es nueva, sube `atalaya-vX.Y.Z` y GitHub compila la APK. Para publicar una APK nueva hay que subir esa versión. `SIN_GITHUB=1` = solo local. No borra etiquetas.
 
+## Widgets y DagaLab (3.6.0 / Atalaya 1.0.0)
+- `POST /api/widget {token}` (`src/routes/widget.ts`): resumen de solo lectura con el código del dispositivo; **no abre sesión** (canjearlo cerraría la de la app).
+- Android: `Widgets.kt` (pintado y refresco por JobScheduler cada 15 min), `WidgetPlan.kt` (qué cabe según tamaño; con pruebas), `RefreshActivity.kt` (ventana de ↻), `WidgetData.kt`. Los layouts de widget solo admiten vistas de RemoteViews.
+- La web avisa a Atalaya de menús/ventanas abiertos con `window.AtalayaNative.overlay()` para no recargar al deslizar.
+- Logo DagaLab (`public/dagalab.png`, insignia `.dlab` con fondo blanco): login, pie del menú y pantalla de emparejado de Atalaya.
+- Para ver widgets sin móvil: copiar `android/` fuera del repo y dibujarlos con Robolectric (`graphicsMode=NATIVE`; en la nube hay que bajar `android-all-instrumented` con curl y usar `robolectric.offline`).
+
 ## Iconos y anclas (3.4.0)
 - `python3 -I tools/palette-icons.py` regenera todos los iconos de PVEMon/BCKMon (necesita Playwright). Las PNG de marca (32/180/192/512/1024) están en `docs/brand/`.
 - Landing: anclas `#app-pvemon`, `#app-bckmon`, `#app-atalaya` y `#centinela` (la página DagaLab enlaza a ellas: `<URL de la landing>#app-atalaya`). El `#pvemon` del contenedor es solo CSS, no es ancla.
@@ -77,4 +84,5 @@ Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/
 
 ## Estado de lo no verificado (a 26/12/2026)
 - Probado por Daniel en real: 3.2.x instalada, avisos de imágenes Docker y Atalaya en el móvil.
-- Sigue sin probarse con su CrowdSec real (3.0.0).
+- CrowdSec probado por Daniel con su LAPI real: OK.
+- 3.6.0 / Atalaya 1.0.0: widgets y ventana de aviso solo probados en simulador (Robolectric), no en un móvil.

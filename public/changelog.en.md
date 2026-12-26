@@ -1,6 +1,11 @@
 # PVEMon ChangeLog
 History rebuilt from the first numbered version. Most recent first.
 
+## 3.6.0 · 26/12/2026
+- **Atalaya 1.0.0: home screen widgets.** One widget you can stretch from 2×2 to 4×4: nodes and machines, backups, active alerts and the failed backup, depending on what fits. It refreshes every 15 minutes and with the ↻ button. After more than an hour without data the time and button turn red; if tapping it cannot connect, it tells you to turn on the VPN or go back to your local network. Needs PVEMon or BCKMon 3.6.0.
+- **User menu on short phones:** it now scrolls. In Atalaya, swiping inside a menu no longer reloads the page.
+- **DagaLab.** Its logo appears on the sign-in screen, at the bottom of the menu and on the Atalaya connection screen.
+
 ## 3.5.0 · 26/12/2026
 - **Security in kiosks (PVEMon only, administrators only).** New «Security · CrowdSec» tile for your panels: IPs blocked now, new in 24 h, the most frequent reasons and active alerts, without showing any IP address. Add it from the panel editor, under «Summaries and text».
 - **Screenshots and manual up to date.** The manual and the project website now show the new icon and the Security, Docker › Image updates and Devices screens.

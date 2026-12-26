@@ -1,4 +1,5 @@
 {
+  "La ficha de Seguridad solo la puede poner un administrador en PVEMon": "Only an administrator in PVEMon can add the Security tile",
  "{0} min": "{0} min",
  "Copia de seguridad con problema": "Backup with a problem",
  "Sin conexión con el nodo": "No connection to the node",

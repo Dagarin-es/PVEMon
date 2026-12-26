@@ -15,6 +15,10 @@ Es un envoltorio de la web: abre la interfaz de tu servidor a pantalla completa 
 
 Con el código la app entra con tu mismo usuario (administrador o monitor), pero **no puede** cambiar la contraseña, el 2FA ni gestionar dispositivos.
 
+## Widgets
+
+Mantén pulsada la pantalla de inicio › **Widgets** › **Atalaya**. Un solo widget que se estira de 2×2 a 4×4. Se actualiza cada 15 minutos y con ↻; con más de una hora sin datos, la hora sale en rojo. Si ↻ no conecta, pide activar la VPN. Necesita PVEMon/BCKMon 3.6.0 o posterior (`POST /api/widget`, solo lectura, no abre sesión).
+
 ## VPN
 
 Atalaya no lleva VPN propia (fase 1): usa la del móvil. Activa WireGuard (o Tailscale) como siempre y abre Atalaya.
@@ -35,8 +39,8 @@ Android solo permite una VPN activa a la vez; por eso no se integra todavía (ve
 
 ## Instalar y compilar
 
-Ver [INSTALAR.md](INSTALAR.md). Resumen: tres secretos de firma en este repositorio y subir la etiqueta `atalaya-v0.1.1`;
-GitHub compila `Atalaya-0.1.1.apk` y la adjunta a la Release. Las etiquetas `vX.Y.Z` son de PVEMon (imagen Docker) y no compilan la APK.
+Ver [INSTALAR.md](INSTALAR.md). Resumen: tres secretos de firma en este repositorio y subir la etiqueta `atalaya-v1.0.0`;
+GitHub compila `Atalaya-1.0.0.apk` y la adjunta a la Release. Las etiquetas `vX.Y.Z` son de PVEMon (imagen Docker) y no compilan la APK.
 
 ## Desarrollo
 

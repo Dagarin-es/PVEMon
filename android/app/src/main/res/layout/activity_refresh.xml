@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <View android:id="@+id/d_scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#A603040A" />
+    <ProgressBar android:id="@+id/d_busy" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:indeterminate="true" />
+    <ScrollView android:id="@+id/d_card" android:layout_width="310dp" android:layout_height="wrap_content" android:layout_gravity="center"
+        android:layout_margin="16dp" android:background="@drawable/d_card" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp" android:gravity="center_horizontal">
+            <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/w_vpn" android:contentDescription="@string/w_vpn_icon" />
+            <TextView android:id="@+id/d_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/w_text" />
+            <TextView android:id="@+id/d_msg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:textSize="15sp" android:textColor="@color/w_muted" />
+            <TextView android:id="@+id/d_last" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:textSize="12sp" android:textColor="@color/w_crit" />
+            <android.widget.Button android:id="@+id/d_vpn" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="16dp" android:background="@drawable/d_primary" android:text="@string/w_open_vpn" android:textAllCaps="false" android:textColor="#07080F" android:stateListAnimator="@null" />
+            <android.widget.Button android:id="@+id/d_retry" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp" android:background="@drawable/d_secondary" android:text="@string/btn_retry" android:textAllCaps="false" android:textColor="@color/w_text" android:stateListAnimator="@null" />
+            <android.widget.Button android:id="@+id/d_close" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="4dp" android:background="@android:color/transparent" android:text="@string/w_close" android:textAllCaps="false" android:textColor="@color/w_muted" android:stateListAnimator="@null" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

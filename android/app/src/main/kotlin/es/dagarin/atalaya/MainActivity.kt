@@ -3,11 +3,13 @@ package es.dagarin.atalaya
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -43,6 +45,8 @@ class MainActivity : AppCompatActivity() {
 
     private var base = ""
     private var lastConnect = 0L
+    /** La web avisa de que hay un menú o una ventana abiertos (ahí deslizar no debe recargar). */
+    @Volatile private var overlayOpen = false
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
     private val fileLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
@@ -70,7 +74,7 @@ class MainActivity : AppCompatActivity() {
 
         configureWeb()
         swipe.setOnRefreshListener { web.reload() }
-        swipe.setOnChildScrollUpCallback { _, _ -> web.scrollY > 0 }
+        swipe.setOnChildScrollUpCallback { _, _ -> overlayOpen || web.scrollY > 0 }
         findViewById<Button>(R.id.btn_retry).setOnClickListener { connect() }
         btnVpn.setOnClickListener { openVpnApp() }
         findViewById<Button>(R.id.btn_change).setOnClickListener {
@@ -105,6 +109,10 @@ class MainActivity : AppCompatActivity() {
             allowContentAccess = false
             mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
         }
+        web.addJavascriptInterface(object {
+            @JavascriptInterface
+            fun overlay(open: Boolean) { overlayOpen = open }
+        }, "AtalayaNative")
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val u = request.url
@@ -112,6 +120,10 @@ class MainActivity : AppCompatActivity() {
                 if (u.scheme == b.scheme && u.host == b.host && u.port == b.port) return false
                 try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: ActivityNotFoundException) { }
                 return true
+            }
+
+            override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                overlayOpen = false
             }
 
             override fun onPageFinished(view: WebView, url: String) {
@@ -179,6 +191,7 @@ class MainActivity : AppCompatActivity() {
                         cm.flush()
                         swipe.visibility = View.VISIBLE
                         web.loadUrl("$url/")
+                        Widgets.refreshAsync(applicationContext)
                     }
                     is ApiResult.Unreachable -> showError(getString(R.string.err_vpn_title), getString(R.string.err_vpn_msg), r.detail, true)
                     is ApiResult.NotApp -> showError(getString(R.string.err_vpn_title), getString(R.string.err_not_app), r.detail, false)

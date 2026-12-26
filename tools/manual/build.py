@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'public', 'manuals')
-VER = '3.5.0'
+VER = '3.6.0'
 DATE = {'es': '26 de diciembre de 2026', 'en': '26 December 2026'}
 
 
@@ -507,6 +507,14 @@ def devices_chapter(d):
           ('PVEMon solo guarda una huella del código; si lo pierdes, quita el dispositivo y crea otro.', 'PVEMon only stores a fingerprint of the code; if you lose it, remove the device and create another.')])
     d.p('En la misma sección hay un enlace con el icono de Atalaya para **descargar la app** (la página de versiones de GitHub; busca el fichero `Atalaya-X.Y.Z.apk` de la última versión de Atalaya). Android pedirá permiso para instalar apps de esa fuente.',
         'The same section has a link with the Atalaya icon to **download the app** (the GitHub releases page; look for the file `Atalaya-X.Y.Z.apk` in the latest Atalaya release). Android will ask permission to install apps from that source.')
+    d.h2('Widgets en la pantalla de inicio (Atalaya 1.0.0)', 'Home screen widgets (Atalaya 1.0.0)')
+    d.p('Con Atalaya conectada, mantén pulsada la pantalla de inicio del móvil › **Widgets** › **Atalaya**. Es un solo widget: estíralo de 2×2 a 4×4 y enseña más o menos cosas según el hueco.',
+        'With Atalaya connected, long-press the phone home screen › **Widgets** › **Atalaya**. It is a single widget: stretch it from 2×2 to 4×4 and it shows more or less depending on the room.')
+    d.img('widgets', 'Algunos tamaños del widget (datos de ejemplo, dibujados en un simulador)', 'Some widget sizes (sample data, drawn in a simulator)')
+    d.ul([('Se actualiza **cada 15 minutos** y al tocar **↻**. Android puede retrasarlo para ahorrar batería.', 'It refreshes **every 15 minutes** and when you tap **↻**. Android may delay it to save battery.'),
+          ('Con **más de una hora** sin datos, la hora y el botón ↻ se ponen en **rojo**. Los últimos datos se siguen viendo.', 'After **more than an hour** without data, the time and the ↻ button turn **red**. The last data stays visible.'),
+          ('Si ↻ no puede conectar, sale una ventana que pide activar la VPN o volver a la red local, con los botones **Abrir VPN**, **Reintentar** y **Cerrar**.', 'If ↻ cannot connect, a window asks you to turn on the VPN or return to your local network, with **Open VPN**, **Retry** and **Close** buttons.'),
+          ('Tocar el resto del widget abre Atalaya. Necesita el servidor en la versión 3.6.0 o posterior.', 'Tapping the rest of the widget opens Atalaya. The server must be version 3.6.0 or later.')])
     d.h2('Atalaya (Android)', 'Atalaya (Android)')
     d.p('Es un envoltorio de la web que se conecta a la dirección que le des (por ejemplo la local) y recuerda la sesión. Si no puede conectar te pregunta **«¿Tienes conectado el móvil a la VPN?»**, con atajos a WireGuard o Tailscale. Se compila y firma en GitHub desde la carpeta `android/` del repositorio; los pasos están en `android/INSTALAR.md`. Sus pantallas llevan al pie «Parte de Centinela · por Dagarin» con el icono de la familia. Los avisos no salen de Atalaya: llegan por Telegram.',
         'It is a wrapper around the web that connects to the address you give it (for example the local one) and remembers the session. If it cannot connect it asks **«Is your phone connected to the VPN?»**, with shortcuts to WireGuard or Tailscale. It is built and signed on GitHub from the repository\'s `android/` folder; the steps are in `android/INSTALAR.md`. Its screens carry «Part of Centinela · by Dagarin» with the family icon at the bottom. Alerts do not come from Atalaya: they arrive through Telegram.')
@@ -517,7 +525,8 @@ def whats_new(d):
     d.h1('Novedades recientes', 'Recent changes')
     d.p('El historial completo está en el botón **ChangeLog** del menú.', 'The full history is under the **ChangeLog** button in the menu.')
     d.table([('Versión', 'Version'), ('Novedad', 'Change')],
-            [(('3.5', '3.5'), ('**Ficha «Seguridad · CrowdSec» en los kioscos**' + ('' if d.bck else ' (solo administradores; sin mostrar IP)') + '; capturas y manual con el icono nuevo.', '**«Security · CrowdSec» tile in kiosks**' + ('' if d.bck else ' (administrators only; no IP shown)') + '; screenshots and manual with the new icon.')),
+            [(('3.6', '3.6'), ('**Widgets de Atalaya** para la pantalla de inicio (Atalaya 1.0.0); el menú de usuario se desplaza en móviles cortos; logotipo de DagaLab.', '**Atalaya home screen widgets** (Atalaya 1.0.0); the user menu scrolls on short phones; DagaLab logo.')),
+             (('3.5', '3.5'), ('**Ficha «Seguridad · CrowdSec» en los kioscos**' + ('' if d.bck else ' (solo administradores; sin mostrar IP)') + '; capturas y manual con el icono nuevo.', '**«Security · CrowdSec» tile in kiosks**' + ('' if d.bck else ' (administrators only; no IP shown)') + '; screenshots and manual with the new icon.')),
              (('3.4', '3.4'), ('**Icono nuevo de PVEMon** (faro dentro de un hexágono) y «**Parte de Centinela**» con el icono de la familia bajo el logo' + ('' if d.bck else '; botón **Abrir Arcane** en las actualizaciones de imágenes Docker') + '; enlace de **descarga de Atalaya** en Dispositivos; Atalaya 0.1.1.', 'New **PVEMon icon** (lighthouse inside a hexagon) and «**Part of Centinela**» with the family icon under the logo' + ('' if d.bck else '; **Open Arcane** button in Docker image updates') + '; **Atalaya download** link under Devices; Atalaya 0.1.1.')),
              (('3.2', '3.2'), ('**Avisos de actualización de imágenes Docker**' + ('' if d.bck else ' (pestaña Docker; el socket-proxy necesita `IMAGES: 1`)') + '; **Dispositivos** (código y QR por móvil en Personalizar) y la app **Atalaya** para Android (carpeta `android/`).', '**Docker image update notices**' + ('' if d.bck else ' (Docker tab; the socket-proxy needs `IMAGES: 1`)') + '; **Devices** (code and QR per phone under Customise) and the **Atalaya** Android app (`android/` folder).')),
              (('3.0', '3.0'), ('**Seguridad · CrowdSec**' + ('' if d.bck else ': pestaña nueva con IP bloqueadas, gráfico por horas, motivos y avisos') + '; **asistente para crear formatos de correo** señalando textos de un correo de ejemplo; rejilla de copias (2.5)', '**Security · CrowdSec**' + ('' if d.bck else ': new tab with blocked IPs, hourly chart, reasons and alerts') + '; **wizard to create e-mail formats** by pointing at text in a sample e-mail; backup grid (2.5)')),

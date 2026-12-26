@@ -86,6 +86,7 @@ class SetupActivity : AppCompatActivity() {
                     is ApiResult.Ok -> {
                         store.url = url
                         store.token = token
+                        Widgets.reset(applicationContext)
                         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
                         finish()
                     }

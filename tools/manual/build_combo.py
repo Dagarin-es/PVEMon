@@ -197,6 +197,8 @@ def build_combo(lang):
         if k in ('Alertas', 'Alerts', 'Kiosko', 'Kiosk') or k.startswith(('Personalizar', 'Customising', 'Instalar PVEMon', 'Installing PVEMon', 'Privacidad', 'Privacy')): c.chap(k, cp[k])
     for k in cp:
         if k.startswith(('Seguridad', 'Security')): c.chap(k, cp[k])
+    for k in cp:
+        if k.startswith(('Dispositivos', 'Devices')): c.chap(k, cp[k])
     c.raw_chapter('', '', api_chapter)
     # Parte III
     c.part('PVEMon', 'PVEMon', 'Lo exclusivo de PVEMon: el panel de nodos, las máquinas, Docker, los accesos fallidos a Proxmox y los ajustes de administración.', 'What is exclusive to PVEMon: the node dashboard, machines, Docker, failed Proxmox logins and the administration settings.')
@@ -207,6 +209,7 @@ def build_combo(lang):
     ck(cp, first(cp, 'Nodos,', 'Nodes,'))
     ck(cp, first(cp, 'Pantalla Backups', 'Backups screen'), t('Pantalla Backups (PVEMon)', 'Backups screen (PVEMon)'))
     ck(cp, first(cp, 'Accesos fallidos', 'Failed logins'))
+    ck(cp, first(cp, 'Avisos de actualización', 'Docker image update'))
     ck(cp, first(cp, 'Ajustes', 'Settings'), t('Ajustes de PVEMon (administradores)', 'PVEMon settings (administrators)'))
     # Parte IV
     c.part('BCKMon', 'BCKMon', 'Lo exclusivo de BCKMon: su pantalla de copias, sus primeros pasos y sus ajustes. Aquí las capturas son de BCKMon, en paleta cobre.', 'What is exclusive to BCKMon: its backup screen, first steps and settings. Here the screenshots are from BCKMon, in the copper palette.')

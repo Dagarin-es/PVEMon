@@ -1,9 +1,12 @@
 {
   "name": "pvemon",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "private": true,
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/Dagarin-es/pvemon.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dagarin-es/pvemon.git"
+  },
   "type": "module",
   "description": "Monitor de nodos PVE y Backups",
   "engines": {
