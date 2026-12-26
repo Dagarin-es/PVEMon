@@ -71,7 +71,8 @@ Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/
 
 ## Widgets y DagaLab (3.6.0 / Atalaya 1.0.0)
 - `POST /api/widget {token}` (`src/routes/widget.ts`): resumen de solo lectura con el código del dispositivo; **no abre sesión** (canjearlo cerraría la de la app).
-- Android: `Widgets.kt` (pintado y refresco por JobScheduler cada 15 min), `WidgetPlan.kt` (qué cabe según tamaño; con pruebas), `RefreshActivity.kt` (ventana de ↻), `WidgetData.kt`. Los layouts de widget solo admiten vistas de RemoteViews.
+- Android: `Widgets.kt` (pintado y refresco por JobScheduler cada 15 min), `WidgetPlan.kt` (qué cabe según tamaño; con pruebas), `RefreshActivity.kt` (ventana de ↻), `WidgetData.kt`. Los layouts de widget solo admiten vistas de RemoteViews. Desde 1.0.1, en Android 12+ se entregan todos los tamaños a la vez (`RemoteViews` con mapa `SizeF`, máx. 16): en Samsung no bastaban las medidas que avisa el móvil.
+- La web muestra la versión de Atalaya en el pie del menú con `window.AtalayaNative.version()`; la app, en la pantalla de conexión.
 - La web avisa a Atalaya de menús/ventanas abiertos con `window.AtalayaNative.overlay()` para no recargar al deslizar.
 - Logo DagaLab (`public/dagalab.png`, insignia `.dlab` con fondo blanco): login, pie del menú y pantalla de emparejado de Atalaya.
 - Para ver widgets sin móvil: copiar `android/` fuera del repo y dibujarlos con Robolectric (`graphicsMode=NATIVE`; en la nube hay que bajar `android-all-instrumented` con curl y usar `robolectric.offline`).

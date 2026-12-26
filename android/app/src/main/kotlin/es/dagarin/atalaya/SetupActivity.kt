@@ -35,6 +35,7 @@ class SetupActivity : AppCompatActivity() {
         status = findViewById(R.id.status)
         progress = findViewById(R.id.progress)
         connectBtn = findViewById(R.id.connect)
+        findViewById<TextView>(R.id.version).text = "Atalaya v${appVersionName()}"
 
         urlEt.setText(store.url ?: "")
         connectBtn.setOnClickListener { connect() }

@@ -1,6 +1,10 @@
 # ChangeLog de PVEMon
 Historial reconstruido desde la primera versión numerada. Lo más reciente, primero.
 
+## 3.6.1 · 26/12/2026
+- **Atalaya 1.0.1: el widget ya cambia al estirarlo.** En algunos móviles (visto en Samsung) al agrandarlo seguía mostrando solo las tres filas pequeñas.
+- **Versión de Atalaya a la vista:** al pie del menú, junto a la del servidor, y en la pantalla de conexión.
+
 ## 3.6.0 · 26/12/2026
 - **Atalaya 1.0.0: widgets para la pantalla de inicio.** Un widget que puedes estirar de 2×2 a 4×4: nodos y máquinas, copias, alertas activas y la copia que ha fallado, según lo que quepa. Se actualiza cada 15 minutos y con el botón ↻. Si lleva más de una hora sin datos, la hora y el botón se ponen en rojo; si al pulsarlo no puede conectar, te avisa de que actives la VPN o vuelvas a tu red local. Necesita PVEMon o BCKMon 3.6.0.
 - **Menú de usuario en móviles cortos:** ahora se puede desplazar. En Atalaya, deslizar dentro de un menú ya no recarga la página.

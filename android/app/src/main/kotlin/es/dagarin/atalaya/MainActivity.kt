@@ -112,6 +112,9 @@ class MainActivity : AppCompatActivity() {
         web.addJavascriptInterface(object {
             @JavascriptInterface
             fun overlay(open: Boolean) { overlayOpen = open }
+
+            @JavascriptInterface
+            fun version(): String = appVersionName()
         }, "AtalayaNative")
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {

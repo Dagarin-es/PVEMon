@@ -1,6 +1,10 @@
 # PVEMon ChangeLog
 History rebuilt from the first numbered version. Most recent first.
 
+## 3.6.1 · 26/12/2026
+- **Atalaya 1.0.1: the widget now changes when you stretch it.** On some phones (seen on Samsung) enlarging it kept showing only the three small rows.
+- **Atalaya version on screen:** at the bottom of the menu, next to the server version, and on the connection screen.
+
 ## 3.6.0 · 26/12/2026
 - **Atalaya 1.0.0: home screen widgets.** One widget you can stretch from 2×2 to 4×4: nodes and machines, backups, active alerts and the failed backup, depending on what fits. It refreshes every 15 minutes and with the ↻ button. After more than an hour without data the time and button turn red; if tapping it cannot connect, it tells you to turn on the VPN or go back to your local network. Needs PVEMon or BCKMon 3.6.0.
 - **User menu on short phones:** it now scrolls. In Atalaya, swiping inside a menu no longer reloads the page.

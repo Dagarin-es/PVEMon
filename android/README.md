@@ -39,8 +39,8 @@ Android solo permite una VPN activa a la vez; por eso no se integra todavía (ve
 
 ## Instalar y compilar
 
-Ver [INSTALAR.md](INSTALAR.md). Resumen: tres secretos de firma en este repositorio y subir la etiqueta `atalaya-v1.0.0`;
-GitHub compila `Atalaya-1.0.0.apk` y la adjunta a la Release. Las etiquetas `vX.Y.Z` son de PVEMon (imagen Docker) y no compilan la APK.
+Ver [INSTALAR.md](INSTALAR.md). Resumen: tres secretos de firma en este repositorio y subir la etiqueta `atalaya-v1.0.1`;
+GitHub compila `Atalaya-1.0.1.apk` y la adjunta a la Release. Las etiquetas `vX.Y.Z` son de PVEMon (imagen Docker) y no compilan la APK.
 
 ## Desarrollo
 

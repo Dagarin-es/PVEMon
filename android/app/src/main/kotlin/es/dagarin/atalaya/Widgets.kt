@@ -11,7 +11,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Build
 import android.os.Bundle
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import java.text.SimpleDateFormat
@@ -97,10 +99,27 @@ object Widgets {
         return SimpleDateFormat(if (today) "HH:mm" else "d/M HH:mm", Locale.getDefault()).format(Date(at))
     }
 
+    /** Tamaños (dp) para los que se entrega un diseño. Android admite 16 como máximo. */
+    private val WIDTHS = listOf(100, 220)
+    private val HEIGHTS = listOf(100, 150, 220, 260, 310, 370, 430)
+
+    /**
+     * En Android 12 o superior se entregan todos los diseños a la vez y el lanzador pinta el que cabe en el hueco real:
+     * no depende de las medidas que avise el móvil (en algunos no cambian al redimensionar).
+     */
     private fun views(ctx: Context, opts: Bundle): RemoteViews {
-        // En vertical el ancho real es el «mínimo» y el alto el «máximo»
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return RemoteViews(
+                WIDTHS.flatMap { w -> HEIGHTS.map { h -> SizeF(w.toFloat(), h.toFloat()) to views(ctx, w, h) } }.toMap(),
+            )
+        }
+        // Antes de Android 12 — en vertical el ancho real es el «mínimo» y el alto el «máximo»
         val w = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 160).coerceAtLeast(100)
         val h = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180).coerceAtLeast(100)
+        return views(ctx, w, h)
+    }
+
+    private fun views(ctx: Context, w: Int, h: Int): RemoteViews {
         val v = RemoteViews(ctx.packageName, R.layout.widget)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
