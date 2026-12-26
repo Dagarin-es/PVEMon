@@ -3,22 +3,24 @@
 #
 # Uso:  bash /opt/actualizar.sh
 #
-# Qué hace:
+# Qué hace (sin preguntar nada):
 #   1. Busca el ÚNICO .zip que haya en /opt (pvemon-v….zip). Si hay cero o varios, se para y te lo dice.
 #   2. Lo descomprime en /var/tmp/pvemon-build (borrando antes lo que hubiera de la vez anterior).
 #   3. Construye las dos imágenes:  pvemon-local  y  bckmon-local
 #   4. Recrea los contenedores en /opt/pvemon y /opt/bckmon (no se toca la carpeta data de ninguno)
-#   5. Si al empezar dices que sí, sube el código a GitHub: al repositorio de PVEMon y, si tienes su clon, también al de BCKMon
-#      (commit + push + etiqueta; las betas van a la rama «beta»; cada repositorio publica su imagen en Docker Hub)
+#   5. Sube TODO a GitHub automáticamente: commit + push a «main» (las betas, a «beta») y etiqueta vX.Y.Z en los repositorios de PVEMon y BCKMon
+#      (GitHub construye las imágenes de Docker Hub). No borra etiquetas antiguas.
+#      Si la versión de Atalaya (android/app/build.gradle.kts) es nueva, sube también la etiqueta atalaya-vX.Y.Z: GitHub compila allí la APK firmada
+#      y la adjunta a la Release. Si cambió algo de android/ pero la versión es la misma, te avisa de que hay que subirla.
 #   6. Borra el zip (si algo falla, el zip se conserva)
 #
-# Antes de empezar te pregunta si quieres subirlo también a GitHub.
-# Para eso hace falta un clon del repositorio en $REPO (por defecto /root/pvemon-repo) con permiso de subida:
+# Hace falta un clon de cada repositorio con permiso de subida. Si no existen, intenta crearlos él solo:
 #   git clone https://github.com/Dagarin-es/PVEMon.git /root/pvemon-repo
-# Y, opcional, otro del repositorio de BCKMon en $BCKREPO (por defecto /root/bckmon-repo):
 #   git clone https://github.com/Dagarin-es/BCKMon.git /root/bckmon-repo
+# Antes de tocar nada comprueba que puede hablar con GitHub; si no, se para sin cambiar tus contenedores.
 #
 # Variables opcionales:  BASE=/opt  PVE_DIR=/opt/pvemon  BCK_DIR=/opt/bckmon  BUILD=/var/tmp/pvemon-build  REPO=/root/pvemon-repo  BCKREPO=/root/bckmon-repo
+#                        SIN_GITHUB=1 (solo actualizar en local, sin subir nada)
 
 BASE="${BASE:-/opt}"
 BUILD="${BUILD:-/var/tmp/pvemon-build}"   # fuera de /opt para que Arcane no lo vea como proyecto
@@ -61,37 +63,28 @@ fi
 grep -Eq '^[[:space:]]*image:[[:space:]]*bckmon-local[[:space:]]*(#.*)?$' "$BCK_YML" || fallo "En $BCK_YML la línea «image:» tiene que ser «image: bckmon-local»."
 
 
-# ---- ¿subir también a GitHub? (se pregunta ahora, antes de empezar) ----
-SUBIR=n; SUBIR_BCK=n; OLD_TAG=""
-printf "¿Subir también el código a GitHub al terminar? (s/n) "
-read -r R
-case "$R" in s|S|si|SI|sí|Sí) SUBIR=s;; esac
-if [ "$SUBIR" = s ]; then
+# ---- GitHub: se sube siempre (salvo SIN_GITHUB=1); se comprueba ahora, antes de tocar nada ----
+SUBIR=s; SUBIR_BCK=s
+GH_PVE="${GH_PVE:-https://github.com/Dagarin-es/PVEMon.git}"
+GH_BCK="${GH_BCK:-https://github.com/Dagarin-es/BCKMon.git}"
+if [ "${SIN_GITHUB:-0}" = 1 ]; then
+  SUBIR=n; SUBIR_BCK=n; echo "  (SIN_GITHUB=1: no se sube nada a GitHub.)"
+else
   command -v git >/dev/null || fallo "Falta git. Instálalo con:  apt install -y git"
-  [ -d "$REPO/.git" ] || fallo "No hay un clon del repositorio en $REPO. Créalo con:  git clone https://github.com/Dagarin-es/PVEMon.git $REPO   (y deja guardadas las credenciales de GitHub)"
-  [ -n "$(git -C "$REPO" config user.name)" ] && [ -n "$(git -C "$REPO" config user.email)" ] || fallo "Git no sabe quién eres. Ejecuta:  git config --global user.name \"Tu nombre\"  y  git config --global user.email \"tu@correo\""
-  git -C "$REPO" ls-remote -q origin >/dev/null 2>&1 || fallo "No consigo hablar con GitHub desde $REPO (¿credenciales?). Prueba a mano:  cd $REPO && git ls-remote origin"
-  if [ -d "$BCKREPO/.git" ]; then
-    git -C "$BCKREPO" ls-remote -q origin >/dev/null 2>&1 || fallo "No consigo hablar con GitHub desde $BCKREPO (¿credenciales?). Prueba a mano:  cd $BCKREPO && git ls-remote origin"
-    SUBIR_BCK=s; echo "  También se subirá al repositorio de BCKMon ($BCKREPO)."
-  else
-    echo "  (No hay clon de BCKMon en $BCKREPO: solo se sube PVEMon. Para añadirlo:  git clone https://github.com/Dagarin-es/BCKMon.git $BCKREPO)"
-  fi
+  [ -n "$(git config --global user.name)" ] && [ -n "$(git config --global user.email)" ] || fallo "Git no sabe quién eres. Ejecuta:  git config --global user.name \"Tu nombre\"  y  git config --global user.email \"tu@correo\""
+  preparar_clon() {  # CARPETA URL NOMBRE
+    if [ ! -d "$1/.git" ]; then
+      echo "  No hay clon de $3 en $1: lo creo…"
+      git clone -q "$2" "$1" || fallo "No he podido clonar $2. Guarda tus credenciales de GitHub (token) y vuelve a lanzar el script."
+    fi
+    git -C "$1" ls-remote -q origin >/dev/null 2>&1 || fallo "No consigo hablar con GitHub desde $1 (¿credenciales?). Prueba a mano:  cd $1 && git ls-remote origin"
+  }
+  preparar_clon "$REPO" "$GH_PVE" PVEMon
+  preparar_clon "$BCKREPO" "$GH_BCK" BCKMon
   ZV="$(unzip -p "$ZIP" pvemon/package.json | grep -m1 '"version"' | sed -E 's/.*"version": *"([^"]+)".*/\1/')"
   case "$ZV" in
-    *-*) echo "  Es una beta ($ZV): irá a la rama «beta» y no se borra ninguna etiqueta.";;
-    *)   git -C "$REPO" fetch -q --tags origin 2>/dev/null || true
-         PREV="$(git -C "$REPO" tag -l 'v[0-9]*' | sed 's/^v//' | grep -v -- '-' | grep -vx "$ZV" | sort -V | tail -1)"
-         echo "  Es una versión estable ($ZV) y irá a «main»."
-         if [ -n "$PREV" ]; then
-           echo "  Versión anterior publicada en GitHub: $PREV"
-           printf "  ¿Borrar su etiqueta v$PREV? (s = sí, Enter = no, o escribe otra versión) "
-           read -r R2
-           case "$R2" in s|S) OLD_TAG="$PREV";; ""|n|N) OLD_TAG="";; *) OLD_TAG="$R2";; esac
-         else
-           echo "  (No hay versiones anteriores publicadas en GitHub.)"
-           OLD_TAG=""
-         fi;;
+    *-*) echo "  Es una beta ($ZV): irá a la rama «beta».";;
+    *)   echo "  Es una versión estable ($ZV): irá a «main» con la etiqueta v$ZV (no se borra ninguna etiqueta anterior).";;
   esac
 fi
 echo
@@ -139,6 +132,13 @@ push_repo() {
     elif git show-ref -q --verify "refs/remotes/origin/$RAMA"; then git checkout -q -b "$RAMA" "origin/$RAMA"
     else git checkout -q -b "$RAMA"; fi
   fi
+  # Atalaya: ¿cambió android/ respecto a lo ya subido? (solo en el repositorio de PVEMon)
+  if [ "$ED" = pvemon ]; then
+    ATAL_CHG=n
+    if [ -d "$DIR/android" ]; then
+      diff -rq -x .gradle -x .kotlin -x build "$DIR/android" "$BUILD/pvemon/android" >/dev/null 2>&1 || ATAL_CHG=s
+    else ATAL_CHG=s; fi
+  fi
   find "$DIR" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
   cp -a "$BUILD/pvemon/." "$DIR/"
   if [ "$ED" = bckmon ]; then
@@ -151,14 +151,23 @@ push_repo() {
   git add -A
   if git diff --cached --quiet; then echo "  (no hay cambios respecto a lo ya subido en $NOMBRE: no hago commit)"; else git commit -q -m "$NOMBRE $VERSION"; fi
   git push -u origin "$RAMA"
-  if [ -n "$OLD_TAG" ] && [ "$OLD_TAG" != "-" ]; then
-    git tag -d "v$OLD_TAG" 2>/dev/null || true
-    git push origin --delete "v$OLD_TAG" 2>/dev/null || echo "  (la etiqueta v$OLD_TAG no estaba en GitHub)"
-  fi
   git tag -f "v$VERSION"
   git push -f origin "v$VERSION"
   URL="$(git remote get-url origin | sed -E 's#\.git$##; s#^git@github.com:#https://github.com/#')"
   echo "  $NOMBRE subido (rama $RAMA, etiqueta v$VERSION). La imagen se construye en $URL/actions"
+  # Atalaya: la APK se compila en GitHub al subir la etiqueta atalaya-vX.Y.Z (solo versiones estables y solo si esa versión es nueva)
+  if [ "$ED" = pvemon ] && [ "$RAMA" = main ] && [ -f "$DIR/android/app/build.gradle.kts" ]; then
+    local AV; AV="$(grep -m1 'val appVersion' "$DIR/android/app/build.gradle.kts" | sed -E 's/.*\?: *"([^"]+)".*/\1/')"
+    if [ -n "$AV" ]; then
+      if [ -n "$(git ls-remote --tags origin "refs/tags/atalaya-v$AV" 2>/dev/null)" ]; then
+        if [ "$ATAL_CHG" = s ]; then echo "  ⚠ Atalaya: cambió algo de android/ pero la versión sigue siendo $AV (ya compilada). Sube la versión en android/app/build.gradle.kts para que se genere una APK nueva."
+        else echo "  Atalaya $AV: sin cambios, no se compila de nuevo."; fi
+      else
+        git tag "atalaya-v$AV" && git push origin "atalaya-v$AV"
+        echo "  Atalaya $AV: etiqueta subida. GitHub compila la APK firmada en $URL/actions y la adjunta a $URL/releases (unos 5 minutos)."
+      fi
+    fi
+  fi
 }
 if [ "$SUBIR" = s ]; then
   echo "▶ Subiendo PVEMon a GitHub…"

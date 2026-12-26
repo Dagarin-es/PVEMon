@@ -1,4 +1,4 @@
-import os, sys
+import os, sys, re
 from playwright.sync_api import sync_playwright
 import os
 PW=os.environ.get('SHOTS_PW','')
@@ -41,10 +41,15 @@ def run(port,ed,lang):
         pg.locator('.tabs.sub button').nth(1).click(); pg.wait_for_timeout(900); shot('sis-ext')
         pg.locator('.tabs.sub button').nth(2).click(); pg.wait_for_timeout(1200); shot('sis-bk')
         import sqlite3
-        db='/tmp/ui2/config.db' if ed=='bckmon' else '/tmp/ui/config.db'
+        db=os.environ.get('SHOTS_DB') or ('/tmp/ui2/config.db' if ed=='bckmon' else '/tmp/ui/config.db')
         eid=sqlite3.connect(db).execute("select id from elements where kind='backup' and name='Cobian - Facturas'").fetchone()[0]
         go('#/e/'+eid); shot('ficha')
         go('#/cuenta'); shot('cuenta')
+        if ed=='pvemon':
+            go('#/seguridad'); shot('seg')
+            go('#/docker'); pg.locator('.card',has_text='Arcane').first.screenshot(path=out+'docker-upd.png')
+            go('#/cuenta'); pg.locator('.sec').filter(has=pg.locator('b',has_text=re.compile('^'+('Dispositivos' if lang=='es' else 'Devices')+'$'))).last.screenshot(path=out+'dispositivos.png')
+            pg.set_viewport_size({'width':900,'height':560}); go('#/kiosko/principal'); pg.wait_for_timeout(3000); pg.screenshot(path=out+'kiosko-seg.png')
         b.close()
 for a in sys.argv[1:]:
     port,ed,lang=a.split(','); run(port,ed,lang); print('ok',a)

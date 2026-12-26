@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { allowedElementIds } from '../auth/access.js';
 import { requireAuth } from '../auth/guard.js';
 import { db, schema } from '../db/index.js';
+import { EDITION } from '../edition.js';
 
 const { kiosks, kioskDevices, kioskGroups, kioskDeviceGroups, kioskMain, elements } = schema;
 
@@ -11,7 +12,7 @@ const pct = z.number().min(0).max(100);
 const tile = z.object({
   id: z.string().min(1).max(40),
   elementId: z.string().max(80),
-  type: z.enum(['systems', 'backups', 'bkstatus', 'text']).optional(),
+  type: z.enum(['systems', 'backups', 'bkstatus', 'security', 'text']).optional(),
   text: z.string().max(600).optional(), fs: z.number().min(1).max(6).optional(),
   al: z.enum(['left', 'center', 'right']).optional(), nb: z.boolean().optional(), bg: z.boolean().optional(),
   x: pct, y: pct, w: z.number().min(4).max(100), h: z.number().min(4).max(100),
@@ -38,6 +39,7 @@ export const kioskRoutes: FastifyPluginAsync = async (app) => {
   /** Un monitor solo puede poner en su panel lo que tiene asignado. */
   const checkLayout = (user: { id: string; role: string }, layout: z.infer<typeof layoutS>): string | null => {
     if (layout.some((t) => !t.type && !t.elementId)) return 'Falta el elemento de una ficha';
+    if (layout.some((t) => t.type === 'security') && (user.role !== 'admin' || EDITION !== 'pvemon')) return 'La ficha de Seguridad solo la puede poner un administrador en PVEMon';
     const ids = [...new Set(layout.filter((t) => !t.type).map((t) => t.elementId))];
     const found = new Set(db.select({ id: elements.id }).from(elements).all().map((e) => e.id));
     if (ids.some((i) => !found.has(i))) return 'Alguno de los elementos no existe';

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { audit } from '../auth/audit.js';
 import { requireAdmin } from '../auth/guard.js';
 import { decrypt } from '../crypto.js';
-import { CS_DEFAULT, cleanUrl, csSummary, encKey, getCsConfig, pollCapi, pollDecisions, pollHealth, saveCsConfig, testConn, validUrl } from '../crowdsec/monitor.js';
+import { CS_DEFAULT, cleanUrl, csBrief, csSummary, encKey, getCsConfig, pollCapi, pollDecisions, pollHealth, saveCsConfig, testConn, validUrl } from '../crowdsec/monitor.js';
 
 const body = z.object({
   enabled: z.boolean(), url: z.string().max(300), key: z.string().max(300).optional(),
@@ -15,6 +15,9 @@ const body = z.object({
 /** Seguridad · CrowdSec (solo PVEMon). Todo es de administrador: enseña IPs bloqueadas y la configuración. */
 export const crowdsecRoutes: FastifyPluginAsync = async (app) => {
   app.get('/crowdsec', { preHandler: requireAdmin }, async () => csSummary());
+
+  /** Cifras para la ficha «Seguridad» de los kioscos (sin IP). */
+  app.get('/crowdsec/brief', { preHandler: requireAdmin }, async () => csBrief());
 
   app.get('/crowdsec/config', { preHandler: requireAdmin }, async () => {
     const c = getCsConfig();

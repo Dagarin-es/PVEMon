@@ -271,6 +271,20 @@ export function csSummary(now = nowSec()) {
     polling: { ...S.stats, everyMin: c.decisionsEvery },
   };
 }
+/** Resumen mínimo para las fichas de kiosko: solo cifras y nombres de escenarios, nunca IP concretas */
+export function csBrief(now = nowSec()) {
+  load();
+  const c = getCsConfig();
+  const byScen = new Map<string, number>();
+  for (const d of S.decisions) byScen.set(d.scenario, (byScen.get(d.scenario) ?? 0) + 1);
+  return {
+    configured: !!(c.url && c.keyEnc), enabled: c.enabled, up: S.up, keyOk: S.keyOk, dataAt: S.decAt || null,
+    total: S.decisions.length,
+    new24h: S.hist.filter((x) => x.h >= now - 86400).reduce((s, x) => s + x.n, 0),
+    activeEvents: nowOpen().length,
+    scenarios: [...byScen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, count]) => ({ name, count })),
+  };
+}
 const pub = (e: Ev) => ({ id: e.id, kind: e.kind, severity: e.severity, title: e.title, text: e.text, start: e.start, end: e.end });
 export const activeCsEvents = () => { load(); return nowOpen().map(pub); };
 

@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'public', 'manuals')
-VER = '3.4.0'
+VER = '3.5.0'
 DATE = {'es': '26 de diciembre de 2026', 'en': '26 December 2026'}
 
 
@@ -214,9 +214,12 @@ def kiosk_custom(d):
               (('Estado de los sistemas', 'Systems status'), ('Resumen de todos los nodos con sus máquinas, LXC y Docker en marcha.', 'Summary of all nodes with their running machines, LXC and Docker.'))] if not d.bck else
              [(('Una ficha (una copia)', 'A tile (one backup)'), ('El nombre, un LED de estado y el motivo si hay problema.', 'The name, a status LED and the reason if there is a problem.'))]) +
             [(('Estado copias', 'Backup status'), ('Un único indicador: **verde «Copias correctas»** si todo va bien, o **rojo «Copias con errores»** con el listado de **solo** las que fallan. Ideal para una vista de un vistazo.', 'A single indicator: **green «Backups OK»** if all is well, or **red «Backups with errors»** listing **only** the ones that fail. Ideal for an at-a-glance view.')),
+             *([] if d.bck else [(('Seguridad · CrowdSec', 'Security · CrowdSec'), ('Solo para administradores. IPs bloqueadas ahora, nuevas en 24 h, los motivos más frecuentes y los avisos activos; nunca enseña direcciones IP.', 'Administrators only. IPs blocked now, new in 24 h, the most frequent reasons and active alerts; it never shows IP addresses.'))]),
              (('Detalle de copias', 'Backup detail'), ('Todas las copias con su resultado y la fecha de la última correcta.', 'Every backup with its result and the date of the last good one.')),
              (('Cuadro de texto', 'Text box'), ('Un texto libre (título, aviso, nota) con tamaño y alineación a tu gusto.', 'Free text (title, notice, note) with the size and alignment you like.'))])
     d.img('kiosko', 'Un kiosko con «Estado copias», «Detalle de copias» y un texto', 'A kiosk with «Backup status», «Backup detail» and a text box')
+    if not d.bck:
+        d.img('kiosko-seg', 'Un kiosko con la ficha «Seguridad · CrowdSec» (datos de ejemplo)', 'A kiosk with the «Security · CrowdSec» tile (sample data)')
     d.p('Si algo falla, la cabecera del kiosko se tiñe de rojo y lista los problemas; los títulos de los elementos son grandes para leerse desde lejos.',
         'If something fails, the kiosk header turns red and lists the problems; the element titles are large so they can be read from a distance.')
     if not d.bck:
@@ -225,6 +228,7 @@ def kiosk_custom(d):
     d.p('**Personalizar** reúne lo tuyo: tu foto (se recorta en círculo), tu nombre, el idioma, el cambio de contraseña (pide la actual y la nueva, mínimo 12 caracteres), la verificación en dos pasos (2FA, con una app de autenticación y un código QR) y **Mis avisos**, donde eliges qué canales usar.',
         '**Customise** gathers your own settings: your photo (cropped to a circle), your name, the language, the password change (asks for the current and the new one, minimum 12 characters), two-step verification (2FA, with an authenticator app and a QR code) and **My notices**, where you choose which channels to use.')
     d.img('cuenta', 'Personalizar', 'Customise', narrow=True)
+    if not d.bck: d.img('dispositivos', 'Personalizar › Dispositivos, con el enlace para descargar Atalaya', 'Customise › Devices, with the link to download Atalaya')
     d.h1(f'Instalar {N} como app', f'Installing {N} as an app')
     d.ul([('**iPhone/iPad (Safari)**: Compartir → Añadir a pantalla de inicio.', '**iPhone/iPad (Safari)**: Share → Add to Home Screen.'),
           ('**Android (Chrome)**: menú ⋮ → Instalar aplicación.', '**Android (Chrome)**: ⋮ menu → Install app.'),
@@ -482,6 +486,7 @@ def pve_updates(d):
     d.h1('Avisos de actualización de imágenes Docker', 'Docker image update notices')
     d.p('En la pestaña **Docker**, la tarjeta **«Actualizaciones de imágenes»** compara la imagen de cada contenedor en marcha con la que hay en su registro (Docker Hub, GHCR, lscr.io…). PVEMon **no actualiza nada**: solo te avisa de que hay una versión nueva, y lo haces tú como siempre.',
         'On the **Docker** tab, the **«Image updates»** card compares the image of every running container with the one in its registry (Docker Hub, GHCR, lscr.io…). PVEMon **updates nothing**: it only tells you a newer version exists, and you update as usual.')
+    d.img('docker-upd', 'Docker › Actualizaciones de imágenes, con el botón «Abrir Arcane»', 'Docker › Image updates, with the «Open Arcane» button')
     d.ul([('**Un aviso cuando aparece una actualización** y, si más tarde aparece otra, el aviso nuevo lista **todas las pendientes**.', '**One notice when an update appears** and, if another shows up later, the new notice lists **all pending ones**.'),
           ('**Recordatorio** con la lista completa cada X días mientras queden pendientes (7 por defecto; 0 = nunca).', '**Reminder** with the full list every X days while any remain (7 by default; 0 = never).'),
           ('Se comprueba cada 6, 12 o 24 horas y con **Comprobar ahora** (este botón nunca repite avisos). Puedes limitarlo a los contenedores vigilados.', 'Checked every 6, 12 or 24 hours and with **Check now** (this button never repeats notices). You can limit it to monitored containers.'),
@@ -512,7 +517,8 @@ def whats_new(d):
     d.h1('Novedades recientes', 'Recent changes')
     d.p('El historial completo está en el botón **ChangeLog** del menú.', 'The full history is under the **ChangeLog** button in the menu.')
     d.table([('Versión', 'Version'), ('Novedad', 'Change')],
-            [(('3.4', '3.4'), ('**Icono nuevo de PVEMon** (faro dentro de un hexágono) y «**Parte de Centinela**» con el icono de la familia bajo el logo' + ('' if d.bck else '; botón **Abrir Arcane** en las actualizaciones de imágenes Docker') + '; enlace de **descarga de Atalaya** en Dispositivos; Atalaya 0.1.1.', 'New **PVEMon icon** (lighthouse inside a hexagon) and «**Part of Centinela**» with the family icon under the logo' + ('' if d.bck else '; **Open Arcane** button in Docker image updates') + '; **Atalaya download** link under Devices; Atalaya 0.1.1.')),
+            [(('3.5', '3.5'), ('**Ficha «Seguridad · CrowdSec» en los kioscos**' + ('' if d.bck else ' (solo administradores; sin mostrar IP)') + '; capturas y manual con el icono nuevo.', '**«Security · CrowdSec» tile in kiosks**' + ('' if d.bck else ' (administrators only; no IP shown)') + '; screenshots and manual with the new icon.')),
+             (('3.4', '3.4'), ('**Icono nuevo de PVEMon** (faro dentro de un hexágono) y «**Parte de Centinela**» con el icono de la familia bajo el logo' + ('' if d.bck else '; botón **Abrir Arcane** en las actualizaciones de imágenes Docker') + '; enlace de **descarga de Atalaya** en Dispositivos; Atalaya 0.1.1.', 'New **PVEMon icon** (lighthouse inside a hexagon) and «**Part of Centinela**» with the family icon under the logo' + ('' if d.bck else '; **Open Arcane** button in Docker image updates') + '; **Atalaya download** link under Devices; Atalaya 0.1.1.')),
              (('3.2', '3.2'), ('**Avisos de actualización de imágenes Docker**' + ('' if d.bck else ' (pestaña Docker; el socket-proxy necesita `IMAGES: 1`)') + '; **Dispositivos** (código y QR por móvil en Personalizar) y la app **Atalaya** para Android (carpeta `android/`).', '**Docker image update notices**' + ('' if d.bck else ' (Docker tab; the socket-proxy needs `IMAGES: 1`)') + '; **Devices** (code and QR per phone under Customise) and the **Atalaya** Android app (`android/` folder).')),
              (('3.0', '3.0'), ('**Seguridad · CrowdSec**' + ('' if d.bck else ': pestaña nueva con IP bloqueadas, gráfico por horas, motivos y avisos') + '; **asistente para crear formatos de correo** señalando textos de un correo de ejemplo; rejilla de copias (2.5)', '**Security · CrowdSec**' + ('' if d.bck else ': new tab with blocked IPs, hourly chart, reasons and alerts') + '; **wizard to create e-mail formats** by pointing at text in a sample e-mail; backup grid (2.5)')),
              (('2.4.x', '2.4.x'), ('Nueva imagen «Atalaya» (torre; escudo en BCKMon) con iconos por paleta y versión simplificada para tamaños pequeños; kiosko con «Estado copias» y «Detalle de copias»' + ('' if d.bck else '; **accesos fallidos a Proxmox** con tarjeta, alerta por Telegram y órdenes para dar el permiso') + '; carita del contador más pequeña; código depurado; guía de instalación.', 'New «Atalaya» image (tower; shield in BCKMon) with icons per palette and a simplified version for small sizes; kiosk with «Backup status» and «Backup detail»' + ('' if d.bck else '; **failed logins to Proxmox** with a card, a Telegram alert and commands to grant the permission') + '; smaller counter face; cleaned-up code; installation guide.')),

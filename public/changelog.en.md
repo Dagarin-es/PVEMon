@@ -1,6 +1,10 @@
 # PVEMon ChangeLog
 History rebuilt from the first numbered version. Most recent first.
 
+## 3.5.0 · 26/12/2026
+- **Security in kiosks (PVEMon only, administrators only).** New «Security · CrowdSec» tile for your panels: IPs blocked now, new in 24 h, the most frequent reasons and active alerts, without showing any IP address. Add it from the panel editor, under «Summaries and text».
+- **Screenshots and manual up to date.** The manual and the project website now show the new icon and the Security, Docker › Image updates and Devices screens.
+
 ## 3.4.0 · 26/12/2026
 - **New icons.** PVEMon gets a new icon (a lighthouse inside a hexagon) on the web, the installed app, the browser tab, notifications, the manual and the project website. BCKMon keeps its own. If you use the installed app, the icon updates the next time you open it; on a phone you may need to reinstall it to see it.
 - **«Part of Centinela».** Next to the icon of the Centinela family (PVEMon, BCKMon and Atalaya), on the sign-in screen and at the bottom of the menu, with «by Dagarin». The Atalaya app shows the same (version 0.1.1).

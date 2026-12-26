@@ -38,6 +38,7 @@ Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/
 ## Piezas de la 3.0
 - Seguridad · CrowdSec (solo PVEMon): `src/crowdsec/monitor.ts` (cliente LAPI, sondeo, historial, avisos propios), `src/routes/crowdsec.ts`, `public/security.js` (se carga bajo demanda). Sus avisos no cuelgan de ningún elemento: van por `dispatchAdmins` (notify.ts) y se mezclan en `/api/alerts` con `kind:'crowdsec'`.
 - Asistente de formatos de correo: `src/mail/wizard.ts` (analizar, patrón por contexto, probar con `parseMail`), rutas `/api/mail/wizard/*` en `src/routes/mail.ts`, interfaz `public/wizard.js`. Sin IA.
+- Ficha de kiosko «security» (3.5.0): `/crowdsec/brief` (solo admin, sin IPs), `csBrief()`; solo admin y PVEMon (se valida en `checkLayout`).
 - Probar CrowdSec sin servidor real: un LAPI simulado con `/health` y `/v1/decisions` (clave `X-Api-Key`).
 
 ## Marca de familia (3.3)
@@ -65,11 +66,14 @@ Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/
 - Landing de dagarin.es (widget HTML de Elementor): `docs/landing/landing-PVEMon.html`. Los PDF del manual (`PVEMon-BCKMon-Manual.pdf` y `-EN.pdf`) se suben a `wp-content/uploads/pvemon/` (o su URL en `manual`/`manualEn` de `PVEMON_CONFIG`).
 - Cuando cambie algo visible: actualizar también la landing (funciones, hoja de ruta, preguntas) y el manual.
 
+## Despliegue y GitHub (desde 26/12/2026)
+- `bash /opt/actualizar.sh` (root, sin sudo) no pregunta nada: construye, recrea contenedores y sube a GitHub (main + vX.Y.Z en PVEMon y BCKMon; betas a `beta`). Si la versión de Atalaya (`android/app/build.gradle.kts`, `appVersion`) es nueva, sube `atalaya-vX.Y.Z` y GitHub compila la APK. Para publicar una APK nueva hay que subir esa versión. `SIN_GITHUB=1` = solo local. No borra etiquetas.
+
 ## Iconos y anclas (3.4.0)
 - `python3 -I tools/palette-icons.py` regenera todos los iconos de PVEMon/BCKMon (necesita Playwright). Las PNG de marca (32/180/192/512/1024) están en `docs/brand/`.
 - Landing: anclas `#app-pvemon`, `#app-bckmon`, `#app-atalaya` y `#centinela` (la página DagaLab enlaza a ellas: `<URL de la landing>#app-atalaya`). El `#pvemon` del contenedor es solo CSS, no es ancla.
 - Docker › Actualizaciones: ajuste `arcaneUrl` (solo enlace; PVEMon no llama a Arcane). Dispositivos: enlace de descarga de Atalaya (página de Releases de GitHub).
-- Las capturas de pantalla del manual y de la landing (`tools/manual/shots*`) son anteriores a la 3.4.0 y muestran el icono antiguo en la cabecera: pendiente recapturarlas.
+- Capturas del manual y la landing: se rehacen con datos ficticios (`tools/demo/`: Proxmox, Docker y CrowdSec simulados; ver su README). Las de BCKMon y las pantallas «old» (img-pvemon-*) siguen siendo antiguas.
 
 ## Estado de lo no verificado (a 26/12/2026)
 - Probado por Daniel en real: 3.2.x instalada, avisos de imágenes Docker y Atalaya en el móvil.
