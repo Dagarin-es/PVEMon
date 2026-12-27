@@ -24,8 +24,8 @@ Un solo código, dos ediciones: **PVEMon** (monitor de nodos Proxmox, VMs, LXC, 
 
 ## Documentación y web
 - Changelog: `public/changelog.md` (castellano) y `public/changelog.en.md`. Notas de release: `NOTAS-RELEASE-X.Y.Z.md` (ES + EN).
-- Manual único PVEMon+BCKMon (ES/EN, diseño como el de Agendario): `tools/manual/build_manual.py` → `landing/PVEMon-BCKMon-Manual(.pdf|-EN.pdf)`. Capturas con datos de ejemplo en `tools/manual/shots2/`. `build_combo.py` queda de respaldo; guías de instalación en `tools/manual/install.py`.
-- Web de presentación: `landing/` (`build_landing.py` → `pvemon-landing.html`, para un widget HTML de Elementor en dagarin.es/PVEMon). Imágenes y PDF en `wp-content/uploads/pvemon/`.
+- Manual único PVEMon+BCKMon (ES/EN, diseño como el de Agendario): `python3 tools/manual/build_manual.py docs/landing/manual` → `PVEMon-BCKMon-Manual(.pdf|-EN.pdf)`. Capturas con datos de ejemplo en `tools/manual/shots2/`. `build_combo.py` queda de respaldo; guías de instalación en `tools/manual/install.py`.
+- Web de presentación: `docs/landing/landing-PVEMon.html`, publicada en dagalab.es/pvemon/ (repositorio `Dagarin-es/dagalab`, carpeta `/pvemon/`). Imágenes en `docs/landing/img/` y manuales en `docs/landing/manual/`.
 - Marca: torre «Atalaya» en 5 paletas (Aurora, Lima, Cobre, Índigo, Grafito); `tools/palette-icons.py`.
 
 ## Cómo probar
@@ -63,7 +63,7 @@ Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/
 
 ## Marca y textos
 - Familia **Centinela**: icono = anillo de tres colores con faro. PVEMon = faro dentro de hexágono (`docs/brand/pvemon.svg`; el generador `tools/palette-icons.py` lo pinta en las 5 paletas). BCKMon conserva su escudo y Atalaya su icono de torre con ondas.
-- Landing de dagarin.es (widget HTML de Elementor): `docs/landing/landing-PVEMon.html`. Los PDF del manual (`PVEMon-BCKMon-Manual.pdf` y `-EN.pdf`) se suben a `wp-content/uploads/pvemon/` (o su URL en `manual`/`manualEn` de `PVEMON_CONFIG`).
+- Al cambiar la landing, sus imágenes o los manuales: copiarlos a `dagalab/pvemon/` (`index.html`, `img/`, `manual/`), con las rutas de `dagalab.es/pvemon/` convertidas en `/pvemon/`. Antes de montar un zip, `git pull`: `actualizar.sh` sustituye el repositorio entero.
 - Cuando cambie algo visible: actualizar también la landing (funciones, hoja de ruta, preguntas) y el manual.
 
 ## Despliegue y GitHub (desde 26/12/2026)

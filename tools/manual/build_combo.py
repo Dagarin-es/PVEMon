@@ -89,7 +89,7 @@ h1{{page-break-before:always}}
 <div class="row2"><span class="pl">+</span><img class="lg" src="{bck}"><div class="n2">BCK<i>Mon</i></div></div>
 <div class="g">{self.t("Manual de instalación y de usuario", "Installation and user manual")}</div>
 <div class="s">{self.t("Monitores de homelab: nodos Proxmox, máquinas y copias de seguridad", "Homelab monitors: Proxmox nodes, machines and backups")}</div>
-<div class="v">{self.t("Versión", "Version")} {VER} · {DATE[self.lang]}<br>{self.t("Software libre · Dagarin", "Free software · Dagarin")} · dagarin.es/PVEMon</div></div>'''
+<div class="v">{self.t("Versión", "Version")} {VER} · {DATE[self.lang]}<br>{self.t("Software libre · Dagarin", "Free software · Dagarin")} · dagalab.es/pvemon</div></div>'''
         return f'<!doctype html><meta charset="utf-8"><style>{css}</style>{cover}<h1 style="page-break-before:avoid;margin-top:0">{self.t("Índice", "Contents")}</h1><ul class="toc">{toc}</ul>' + ''.join(self.items)
 
 

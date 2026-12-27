@@ -265,7 +265,7 @@ h1 i{{font-style:normal;color:#b3601a}}
 <div class="fm"><img src="{cen}">{t("Parte de Centinela · por Dagarin", "Part of Centinela · by Dagarin")}</div>
 <div class="d">{t("Monitores de homelab autoalojados: nodos Proxmox, máquinas virtuales, contenedores Docker y copias de seguridad, en la web y en el móvil.", "Self-hosted homelab monitors: Proxmox nodes, virtual machines, Docker containers and backups, on the web and on your phone.")}</div></div>
 {ph("pvemon", "m-estado", -6, 50, 165, 1)}{ph("pvemon", "m-ficha", 0, 98, 155, 3)}{ph("bckmon", "m-backups", 6, 146, 165, 2)}
-<div class="v"><b>{t("Versión", "Version")} {VER}</b> · {DATE[lang]}<br>{t("Software libre", "Free software")} · Docker · Web (PWA) · dagarin.es/PVEMon</div></div>'''
+<div class="v"><b>{t("Versión", "Version")} {VER}</b> · {DATE[lang]}<br>{t("Software libre", "Free software")} · Docker · Web (PWA) · dagalab.es/pvemon</div></div>'''
 
 
 def main():
