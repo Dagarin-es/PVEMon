@@ -2,19 +2,20 @@
 """Manual PVEMon + BCKMon con el diseño del manual de Agendario (ES y EN).
 Reutiliza el contenido de build_combo.py (aplanado, capítulos numerados), añade capítulos de detalle y
 genera: portada aparte (sin pie) + cuerpo con índice con páginas (2 pasadas con pdftotext) y los une con pypdf.
-Uso: python3 tools/manual/build_manual.py [salida]   (por defecto: landing/)"""
+Uso: python3 tools/manual/build_manual.py [salida]   (por defecto: docs/landing/manual/)"""
 import html, os, re, subprocess, sys, tempfile
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader, PdfWriter
 import build, build_combo, install
-from build import Doc, VER, b64
+from build import Doc, VER, CONTACT, b64, flat
 from build_combo import chapters
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'landing')
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'docs', 'landing', 'manual')
 PUB = os.path.join(HERE, '..', '..', 'public')
 SH2 = os.path.join(HERE, 'shots2')
-DATE = {'es': '26 de diciembre de 2026', 'en': '26 December 2026'}
+DATE = build.DATE
+DAGALAB = os.path.join(HERE, '..', '..', 'docs', 'brand', 'dagalab-horizontal.png')
 FILES = {'es': 'PVEMon-BCKMon-Manual.pdf', 'en': 'PVEMon-BCKMon-Manual-EN.pdf'}
 
 # --- capturas nuevas (datos de ejemplo) con la antigua como respaldo -------------------------------
@@ -26,7 +27,7 @@ def _img(self, name, es, en, narrow=False, old=False):
     if old or not os.path.exists(p):
         return _old_img(self, name, es, en, narrow, old)
     cls = 'shot narrow' if narrow else 'shot'
-    self.parts.append(f'<figure class="{cls}"><img src="{b64(p)}"><figcaption>{html.escape(self.t(es, en))}</figcaption></figure>')
+    self.parts.append(f'<figure class="{cls}"><img src="{flat(p)}"><figcaption>{html.escape(self.t(es, en))}</figcaption></figure>')
 
 
 Doc.img = _img
@@ -37,7 +38,7 @@ def phones(lang, items):
     """Móviles en fila: items = [(ed, nombre, texto es, texto en)]"""
     out = '<div class="phones">'
     for ed, n, es, en in items:
-        out += f'<div class="ph"><div class="bz"><img src="{b64(os.path.join(SH2, f"{ed}-{lang}-{n}.jpg"))}"></div><div class="cap">{html.escape(es if lang == "es" else en)}</div></div>'
+        out += f'<div class="ph"><img src="{flat(os.path.join(SH2, f"{ed}-{lang}-{n}.jpg"), frame=0.035)}"><div class="cap">{html.escape(es if lang == "es" else en)}</div></div>'
     return out + '</div>'
 
 
@@ -110,7 +111,10 @@ def version_chapter(d):
     d.h1('Cómo saber la versión', 'How to know the version')
     d.ol([('Pulsa el botón **ChangeLog** del menú: lista las novedades de cada versión y la primera es la que tienes instalada.', 'Press the **ChangeLog** button in the menu: it lists the changes of each version and the first one is the version you have installed.'),
           ('En el servidor, `docker images dagarines/pvemon` muestra la etiqueta y la fecha de la imagen descargada.', 'On the server, `docker images dagarines/pvemon` shows the tag and date of the downloaded image.'),
-          ('Si fijaste una versión en el `docker-compose.yml` (por ejemplo `dagarines/pvemon:3.7.1`), esa es la que corre.', 'If you pinned a version in `docker-compose.yml` (for example `dagarines/pvemon:2.4.4`), that is the one running.')])
+          (f'Si fijaste una versión en el `docker-compose.yml` (por ejemplo `dagarines/pvemon:{VER}`), esa es la que corre.', f'If you pinned a version in `docker-compose.yml` (for example `dagarines/pvemon:{VER}`), that is the one running.')])
+    d.h2('Soporte y contacto', 'Support and contact')
+    d.p(f'¿Un fallo, una duda o una idea? Escribe a **{CONTACT}**. Indica la versión que tienes instalada y no envíes contraseñas, tokens ni claves.',
+        f'Found a bug, have a question or an idea? Write to **{CONTACT}**. Tell us the version you have installed and do not send passwords, tokens or keys.')
     d.note('Para saber si hay una versión nueva, mira las etiquetas en Docker Hub o las «Releases» del repositorio en GitHub.', 'To know whether a newer version exists, check the tags on Docker Hub or the repository «Releases» on GitHub.')
 
 
@@ -203,11 +207,11 @@ td{border-bottom:1px solid #e8eaf5;padding:2mm 2.4mm;vertical-align:top}
 .bckpart h1{color:#b3601a;border-color:#f1d7bb}.bckpart h1 .num{color:#e0b283}
 .bckpart .box{border-color:#f1d7bb;border-left-color:#c9741f;background:#fdf4ea}.bckpart code{background:#fbeede;color:#8a4a12}
 figure{margin:2.5mm 0 5.5mm;page-break-inside:avoid;text-align:center}
-figure img{max-width:100%;max-height:150mm;border-radius:2mm;border:1px solid #d5d9ee}
+figure img{max-width:100%;max-height:150mm}
 figure.narrow img{max-height:125mm;max-width:72%}
 figcaption{font-size:8.3pt;color:#6b6f8c;margin-top:1.6mm}
 .phones{display:flex;justify-content:space-between;gap:3mm;margin:3mm 0 5mm;page-break-inside:avoid}
-.ph{flex:1;text-align:center}.ph .bz{background:#15132b;padding:1.4mm;border-radius:5mm}.ph img{width:100%;border-radius:3.8mm;display:block}
+.ph{flex:1;text-align:center}.ph img{width:100%;display:block}
 .ph .cap{font-size:8pt;color:#6b6f8c;margin-top:1.8mm}
 /* índice */
 .tocwrap h1{margin-bottom:4mm}
@@ -224,7 +228,7 @@ def render_body(pg, lang, entries, pages):
     title = 'Índice' if lang == 'es' else 'Contents'
     html_ = f'<!doctype html><meta charset="utf-8"><style>{CSS}</style><div class="tocwrap"><h1 class="first"><span>{title}</span></h1><ul class="toc">{toc}</ul></div>{body}'
     pg.set_content(html_, wait_until='load')
-    foot = f'<div style="font:8pt Inter,sans-serif;color:#6b6f8c;width:100%;padding:0 16mm;display:flex;justify-content:space-between"><span>PVEMon + BCKMon · Manual · v{VER} · Parte de Centinela · {"por" if lang=="es" else "by"} Dagarin</span><span class="pageNumber"></span></div>'
+    foot = f'<div style="font:8pt Inter,sans-serif;color:#6b6f8c;width:100%;padding:0 16mm;display:flex;justify-content:space-between"><span>PVEMon + BCKMon · Manual · v{VER} · Parte de Centinela · {"por" if lang=="es" else "by"} Dagarin · {CONTACT}</span><span class="pageNumber"></span></div>'
     f = tempfile.mktemp(suffix='.pdf')
     pg.pdf(path=f, format='A4', display_header_footer=True, header_template='<div></div>', footer_template=foot,
            margin={'top': '18mm', 'bottom': '20mm', 'left': '16mm', 'right': '16mm'}, print_background=True)
@@ -259,13 +263,15 @@ h1 i{{font-style:normal;color:#b3601a}}
 .d{{font-size:11pt;color:#4a4d6a;margin-top:9mm;max-width:105mm;line-height:1.55}}
 .pp{{position:absolute;width:44mm;background:#15132b;padding:1.6mm;border-radius:6mm;box-shadow:0 14px 30px rgba(30,27,58,.3)}}.pp img{{width:100%;border-radius:4.6mm;display:block}}
 .v{{position:absolute;left:34mm;bottom:22mm;font-size:10pt;color:#4a4d6a;line-height:1.6}}.v b{{color:#1e1b3a}}
+.sig{{position:absolute;right:16mm;bottom:12mm;text-align:right}}.sig span{{display:block;font-size:10pt;font-style:italic;color:#6b6f8c;margin-bottom:1.5mm}}.sig img{{width:48mm;display:block}}
 </style><div class="pg"><div class="bar"></div><div class="in"><div class="lg"><img src="{pve}"><span class="pl">+</span><img src="{bck}"></div>
 <h1>PVE<i>Mon</i> <span style="color:#8a8fb0;font-weight:700">+</span> BCK<i>Mon</i></h1>
 <div class="s">{t("Manual de instalación y uso", "Installation and user manual")}</div>
 <div class="fm"><img src="{cen}">{t("Parte de Centinela · por Dagarin", "Part of Centinela · by Dagarin")}</div>
 <div class="d">{t("Monitores de homelab autoalojados: nodos Proxmox, máquinas virtuales, contenedores Docker y copias de seguridad, en la web y en el móvil.", "Self-hosted homelab monitors: Proxmox nodes, virtual machines, Docker containers and backups, on the web and on your phone.")}</div></div>
 {ph("pvemon", "m-estado", -6, 50, 165, 1)}{ph("pvemon", "m-ficha", 0, 98, 155, 3)}{ph("bckmon", "m-backups", 6, 146, 165, 2)}
-<div class="v"><b>{t("Versión", "Version")} {VER}</b> · {DATE[lang]}<br>{t("Software libre", "Free software")} · Docker · Web (PWA) · dagalab.es/pvemon</div></div>'''
+<div class="v"><b>{t("Versión", "Version")} {VER}</b> · {DATE[lang]}<br>{t("Software libre", "Free software")} · Docker · Web (PWA) · dagalab.es/pvemon<br>{t("Contacto", "Contact")}: <b>{CONTACT}</b></div>
+<div class="sig"><span>{t("Parte de", "Part of")}</span><img src="{b64(DAGALAB)}" alt="DagaLab"></div></div>'''
 
 
 def main():

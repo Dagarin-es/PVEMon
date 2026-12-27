@@ -5,13 +5,37 @@ Uso:  python3 tools/manual/build.py [salida]      (por defecto: public/manuals)
 Necesita Playwright con Chromium. Las capturas están en tools/manual/shots (se regeneran con
 shots.py contra un PVEMon/BCKMon en marcha) y las de nodos/VM/kiosko en img-pvemon-es|en.
 """
-import base64, html, os, sys
+import base64, html, io, os, sys
+from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'public', 'manuals')
 VER = '3.7.1'
-DATE = {'es': '26 de diciembre de 2026', 'en': '26 December 2026'}
+DATE = {'es': '27 de diciembre de 2026', 'en': '27 December 2026'}
+CONTACT = 'centinela@dagalab.es'
+
+
+def flat(path, radius=0.018, border=(213, 217, 238), frame=0, frame_color=(21, 19, 43)):
+    """Captura con esquinas, borde o marco de móvil ya pintados en el propio JPEG (sobre blanco).
+    Vista Previa de macOS no siempre pinta igual los recortes, sombras y bordes hechos con CSS."""
+    im = Image.open(path).convert('RGB')
+    k = 3  # supermuestreo para que las curvas salgan suaves
+    pad = int(im.width * frame) if frame else 2
+    W, H = im.width + 2 * pad, im.height + 2 * pad
+    r = int(W * (0.115 if frame else radius))
+    out = Image.new('RGB', (W, H), 'white')
+
+    def mask(size, rad):
+        m = Image.new('L', (size[0] * k, size[1] * k), 0)
+        ImageDraw.Draw(m).rounded_rectangle([0, 0, size[0] * k - 1, size[1] * k - 1], rad * k, fill=255)
+        return m.resize(size, Image.LANCZOS)
+
+    out.paste(Image.new('RGB', (W, H), frame_color if frame else border), (0, 0), mask((W, H), r))
+    out.paste(im, (pad, pad), mask(im.size, max(r - pad, 0)))
+    buf = io.BytesIO()
+    out.save(buf, 'JPEG', quality=90)
+    return 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
 
 
 def b64(path):
@@ -80,7 +104,7 @@ class Doc:
         else:
             path = os.path.join(HERE, 'shots', f'{self.ed}-{self.lang}-{name}.jpg')
         cls = 'shot narrow' if narrow else 'shot'
-        self.parts.append(f'<figure class="{cls}"><img src="{b64(path)}"><figcaption>{html.escape(self.t(es, en))}</figcaption></figure>')
+        self.parts.append(f'<figure class="{cls}"><img src="{flat(path)}"><figcaption>{html.escape(self.t(es, en))}</figcaption></figure>')
 
     def render(self):
         sub = self.t('Monitor de copias de seguridad', 'Backup monitor') if self.bck else self.t('Monitor de nodos PVE y Backups', 'PVE node and backup monitor')
@@ -104,7 +128,7 @@ table{{border-collapse:collapse;width:100%;margin:2mm 0 4mm;font-size:9.5pt;page
 th{{background:{accent};color:#fff;text-align:left;padding:1.6mm 2.4mm}} td{{border-bottom:1px solid #d8deea;padding:1.6mm 2.4mm;vertical-align:top}}
 .box{{border-left:3px solid {accent};background:#f2f5fb;padding:2.5mm 3.5mm;margin:2mm 0 4mm;border-radius:0 2mm 2mm 0;page-break-inside:avoid}}
 .box.warn{{border-color:#d33a3a;background:#fdf1f1}}
-figure{{margin:2mm 0 5mm;page-break-inside:avoid;text-align:center}} figure img{{max-width:100%;max-height:150mm;border-radius:2mm;border:1px solid #cfd6e4}}
+figure{{margin:2mm 0 5mm;page-break-inside:avoid;text-align:center}} figure img{{max-width:100%;max-height:150mm}}
 figure.narrow img{{max-height:120mm;max-width:75%}}
 figcaption{{font-size:8.5pt;color:#667089;margin-top:1.2mm}}
 .cover{{height:250mm;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;page-break-after:always}}
@@ -507,7 +531,7 @@ def devices_chapter(d):
           ('PVEMon solo guarda una huella del código; si lo pierdes, quita el dispositivo y crea otro.', 'PVEMon only stores a fingerprint of the code; if you lose it, remove the device and create another.')])
     d.p('En la misma sección hay un enlace con el icono de Atalaya para **descargar la app** (la página de versiones de GitHub; busca el fichero `Atalaya-X.Y.Z.apk` de la última versión de Atalaya). Android pedirá permiso para instalar apps de esa fuente.',
         'The same section has a link with the Atalaya icon to **download the app** (the GitHub releases page; look for the file `Atalaya-X.Y.Z.apk` in the latest Atalaya release). Android will ask permission to install apps from that source.')
-    d.h2('Widgets en la pantalla de inicio (Atalaya 1.1.0)', 'Home screen widgets (Atalaya 1.1.0)')
+    d.h2('Widgets en la pantalla de inicio (Atalaya 1.1.1)', 'Home screen widgets (Atalaya 1.1.1)')
     d.p('Con Atalaya conectada, mantén pulsada la pantalla de inicio del móvil › **Widgets** › **Atalaya**. Es un solo widget: estíralo de 2×2 a 4×4 (o más) y enseña más o menos cosas según el hueco. Al añadirlo eliges la letra: **Normal**, **Grande** o **Muy grande**; después puedes cambiarla manteniendo pulsado el widget y abriendo sus ajustes.',
         'With Atalaya connected, long-press the phone home screen › **Widgets** › **Atalaya**. It is a single widget: stretch it from 2×2 to 4×4 (or more) and it shows more or less depending on the room. When you add it you choose the text size: **Normal**, **Large** or **Extra large**; later you can change it by long-pressing the widget and opening its settings.')
     d.img('widgets', 'Algunos tamaños del widget (datos de ejemplo, dibujados en un simulador)', 'Some widget sizes (sample data, drawn in a simulator)')
@@ -527,7 +551,8 @@ def whats_new(d):
     d.h1('Novedades recientes', 'Recent changes')
     d.p('El historial completo está en el botón **ChangeLog** del menú.', 'The full history is under the **ChangeLog** button in the menu.')
     d.table([('Versión', 'Version'), ('Novedad', 'Change')],
-            [(('3.7', '3.7'), ('**Widget de Atalaya** con letra a elegir, modo claro y oscuro, disco, temperatura y contenedores (Atalaya 1.1.0).', '**Atalaya widget** with selectable text size, light and dark mode, disk, temperature and containers (Atalaya 1.1.0).')),
+            [(('3.7.1', '3.7.1'), ('El botón **↻** del widget ya no abre ninguna ventana: gira un círculo en el propio widget (Atalaya 1.1.1).', 'The widget **↻** button no longer opens a window: a circle spins on the widget itself (Atalaya 1.1.1).')),
+             (('3.7', '3.7'), ('**Widget de Atalaya** con letra a elegir, modo claro y oscuro, disco, temperatura y contenedores (Atalaya 1.1.0).', '**Atalaya widget** with selectable text size, light and dark mode, disk, temperature and containers (Atalaya 1.1.0).')),
              (('3.6', '3.6'), ('**Widgets de Atalaya** para la pantalla de inicio (Atalaya 1.0.0); el menú de usuario se desplaza en móviles cortos; logotipo de DagaLab.', '**Atalaya home screen widgets** (Atalaya 1.0.0); the user menu scrolls on short phones; DagaLab logo.')),
              (('3.5', '3.5'), ('**Ficha «Seguridad · CrowdSec» en los kioscos**' + ('' if d.bck else ' (solo administradores; sin mostrar IP)') + '; capturas y manual con el icono nuevo.', '**«Security · CrowdSec» tile in kiosks**' + ('' if d.bck else ' (administrators only; no IP shown)') + '; screenshots and manual with the new icon.')),
              (('3.4', '3.4'), ('**Icono nuevo de PVEMon** (faro dentro de un hexágono) y «**Parte de Centinela**» con el icono de la familia bajo el logo' + ('' if d.bck else '; botón **Abrir Arcane** en las actualizaciones de imágenes Docker') + '; enlace de **descarga de Atalaya** en Dispositivos; Atalaya 0.1.1.', 'New **PVEMon icon** (lighthouse inside a hexagon) and «**Part of Centinela**» with the family icon under the logo' + ('' if d.bck else '; **Open Arcane** button in Docker image updates') + '; **Atalaya download** link under Devices; Atalaya 0.1.1.')),

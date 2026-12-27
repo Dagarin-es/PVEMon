@@ -293,9 +293,10 @@
       <p class="lead">Dos monitores para tu homelab que comparten casa. <b>PVEMon</b> vigila tus nodos Proxmox, máquinas, contenedores y copias. <b>BCKMon</b> se dedica solo a una cosa: avisarte cuando una copia de seguridad no ha salido bien, o no ha salido. Los dos con avisos, kioscos para la pantalla del salón, varios usuarios, una app que se instala en el móvil y otra para Android: <b>Atalaya</b>.</p>
       <div class="cta">
         <a class="btn btn-p" href="#instalar">Instálalo en 5 minutos →</a>
-        <a class="btn btn-g" data-manual-link href="#" target="_blank" rel="noopener">📘 Manual en PDF</a>
+        <a class="btn btn-g" data-manual-link href="#" download>📘 Descargar manual (PDF)</a>
+        <a class="btn btn-g" data-manual-link-en href="#" download>📘 User guide (PDF)</a>
       </div>
-      <div class="ver"><span class="dot"></span> Última versión: <b data-gh-version="pvemon">3.5</b> <span data-gh-date="pvemon"></span></div>
+      <div class="ver"><span class="dot"></span> Última versión: <b data-gh-version="pvemon">3.7.1</b> <span data-gh-date="pvemon"></span></div>
     </div>
     <div class="devices rv">
       <div class="laptop"><div class="screen"><span data-shot="hero_web"></span></div></div>
@@ -412,6 +413,7 @@
         <div><span>📱</span><span><b>Móviles con su propio código.</b> Cada dispositivo entra con un código que generas tú y quitas al instante si lo pierdes; no puede cambiar contraseñas ni 2FA.</span></div>
         <div><span>👥</span><span><b>Usuarios con rol:</b> administrador o monitor, que solo ve lo que le asignes (ideal para compartir el panel con alguien de confianza).</span></div>
         <div><span>🧾</span><span><b>Código abierto.</b> Cualquiera puede revisar qué hace y qué no hace.</span></div>
+        <div><span>✉️</span><span><b>Privacidad y soporte.</b> La aplicación no nos envía datos tuyos. Para dudas o peticiones sobre privacidad escribe a <a data-mail href="#" style="color:inherit;text-decoration:underline"><span data-email>centinela@dagalab.es</span></a>.</span></div>
       </div>
     </div>
     <div class="rv" style="display:flex;justify-content:center">
@@ -456,7 +458,7 @@
     <div class="feat f10">
       <div class="card rv"><div class="ico">🔑</div><h3>Código o QR</h3><p>Creas un código por móvil en <i>Personalizar → Dispositivos</i>, lo escribes o escaneas su QR y listo.</p></div>
       <div class="card rv"><div class="ico g">🔒</div><h3>Sin contraseña en el móvil</h3><p>El móvil no guarda tu contraseña. Quitas el dispositivo en la web y deja de funcionar al momento.</p></div>
-      <div class="card rv"><div class="ico g">🧩</div><h3>Widgets</h3><p>Nodos con disco y temperatura, VM y contenedores, copias y alertas en la pantalla de inicio. Letra a tu gusto y modo claro u oscuro. Si llevan más de una hora sin datos, la hora se pone en rojo.</p></div>
+      <div class="card rv"><div class="ico g">🧩</div><h3>Widgets</h3><p>Nodos con disco y temperatura, VM y contenedores, copias y alertas en la pantalla de inicio. Letra a tu gusto y modo claro u oscuro. Si llevan más de una hora sin datos, la hora se pone en rojo. El botón ↻ actualiza sin abrir ninguna ventana.</p></div>
       <div class="card rv"><div class="ico y">📡</div><h3>Aviso de VPN</h3><p>Si no puede conectar, te pregunta «¿Tienes conectado el móvil a la VPN?» y te lleva a tu app de VPN.</p></div>
       <div class="card rv"><div class="ico p">📱</div><h3>Como una app más</h3><p>A pantalla completa, sin barra del navegador, recuerda la sesión y funciona con PVEMon y con BCKMon.</p></div>
     </div>
@@ -566,7 +568,7 @@ pveum user token add pvemon@pve app --privsep 0</div>
   <div class="wrap">
     <div class="center rv"><span class="eyebrow">Hoja de ruta</span><h2 class="h2">Lo que viene</h2><p class="lead">Esta versión es estable y se queda así una temporada. Esto es lo que ya está y lo que nos gustaría hacer.</p></div>
     <div class="road rv">
-      <div class="col done"><h3>✅ Hecho · 3.6</h3>
+      <div class="col done"><h3>✅ Hecho · 3.7</h3>
         <div class="item">Monitor de nodos, VM, LXC y Docker de Proxmox</div>
         <div class="item">Copias por correo, de Proxmox y de la propia app, con avisos</div>
         <div class="item">Accesos fallidos a Proxmox con órdenes para copiar y pegar</div>
@@ -580,6 +582,7 @@ pveum user token add pvemon@pve app --privsep 0</div>
         <div class="item">Ficha de CrowdSec para los kioscos</div>
         <div class="item">Widgets en Atalaya, de 2×2 a 4×4</div>
         <div class="item">Widget con letra a elegir, modo claro y oscuro y más datos</div>
+        <div class="item">El botón ↻ del widget actualiza sin abrir ventanas</div>
       </div>
       <div class="col now"><h3>🚧 En marcha</h3>
         <div class="item">Pulir Atalaya y los avisos de imágenes con el uso real</div>
@@ -625,7 +628,8 @@ pveum user token add pvemon@pve app --privsep 0</div>
       <a href="https://hub.docker.com/r/dagarines/pvemon" target="_blank" rel="noopener">Docker Hub PVEMon</a>
       <a href="https://hub.docker.com/r/dagarines/bckmon" target="_blank" rel="noopener">Docker Hub BCKMon</a>
       <a href="#app-atalaya">Atalaya (APK)</a>
-      <a data-manual-link href="#" target="_blank" rel="noopener">Manual (PDF)</a>
+      <a data-manual-link href="#" download>Descargar manual (PDF)</a>
+      <a data-manual-link-en href="#" download>User guide (PDF)</a>
       <a data-mail href="#">¿Un fallo o una idea? <span data-email></span></a>
     </div>
   </div>
@@ -634,7 +638,7 @@ pveum user token add pvemon@pve app --privsep 0</div>
 <script>
 window.PVEMON_CONFIG = {
   repos: { pvemon: "Dagarin-es/PVEMon", bckmon: "Dagarin-es/BCKMon" },
-  email: "pvemon@dagarin.com",
+  email: "centinela@dagalab.es",
   // Carpeta de uploads donde viven las .webp, los iconos y los manuales (acaba en /)
   shotsBase: "https://dagalab.es/pvemon/img/",
   ext: ".webp",
