@@ -7,7 +7,7 @@ Un solo código, dos ediciones: **PVEMon** (monitor de nodos Proxmox, VMs, LXC, 
 - Trabaja como root en sus servidores: **nunca pongas `sudo`** en los comandos que le des.
 - **Nunca le pidas que pegue claves, tokens ni contraseñas en el chat**; se introducen en Ajustes de la app.
 - Solo se genera versión nueva cuando él dice «genera». Mientras, los cambios se apuntan en `PENDIENTES.md`.
-- No subas nada a GitHub tú mismo salvo que lo pida expresamente.
+- No subas nada a GitHub tú mismo salvo que lo pida expresamente. Excepción: «actualiza la web» / «actualiza los manuales» (ver «Actualizar la web y los manuales»).
 - No se usará IA dentro de la app (decidido el 01/12/2026).
 - Usa Mac y Edge; el servidor es el LXC PVEMON (`/opt/pvemon`, `/opt/bckmon`).
 - No toques `/opt/pvemon/data`, `/opt/bckmon/data` ni los `.env` sin preguntar. Sin claves en el chat: las pone él en Ajustes o como secretos de GitHub.
@@ -27,6 +27,18 @@ Un solo código, dos ediciones: **PVEMon** (monitor de nodos Proxmox, VMs, LXC, 
 - Manual único PVEMon+BCKMon (ES/EN, diseño como el de Agendario): `python3 tools/manual/build_manual.py docs/landing/manual` → `PVEMon-BCKMon-Manual(.pdf|-EN.pdf)`. Capturas con datos de ejemplo en `tools/manual/shots2/`. `build_combo.py` queda de respaldo; guías de instalación en `tools/manual/install.py`.
 - Web de presentación: `docs/landing/landing-PVEMon.html`, publicada en dagalab.es/pvemon/ (repositorio `Dagarin-es/dagalab`, carpeta `/pvemon/`). Imágenes en `docs/landing/img/` y manuales en `docs/landing/manual/`.
 - Marca: torre «Atalaya» en 5 paletas (Aurora, Lima, Cobre, Índigo, Grafito); `tools/palette-icons.py`.
+
+## Actualizar la web y los manuales (orden del 27/12/2026)
+Cuando Daniel diga «actualiza la web» o «actualiza los manuales», hacerlo entero y publicarlo, sin pedirle que suba nada. La orden es el permiso para esos push.
+
+1. `git pull` y editar las fuentes en este repositorio (landing, imágenes y manual). Regenerar el manual si ha cambiado.
+2. Commit y push de esos cambios en este repositorio.
+3. Añadir y clonar `Dagarin-es/dagalab` junto a este repositorio, leer su `CLAUDE.md` y ejecutar `python3 _herramientas/migrar.py pvemon`, con este repositorio en la carpeta `pvemon`. Si se cambia algo, copiar también los cambios en BCKMon.
+4. Comprobar que no hay imágenes ni enlaces rotos, commit y push en `dagalab`, y decir en dos líneas qué ha cambiado.
+
+- No editar a mano las páginas generadas en `dagalab` ni tocar las carpetas de otros proyectos. No tocar nada de dagarin.es.
+- Actualizar web o manuales NO es generar versión: no cambiar números de versión ni crear etiquetas.
+- El mismo script sirve para los demás proyectos: `agendario` (carpeta `agendario`, rama `main`; incluye Regalario y la privacidad), `lite` (rama `lite` de Agendario en la carpeta `ag-lite`) y `mementos` (carpeta `mementos`; antes `cd landing && python3 construir.py`).
 
 ## Cómo probar
 - Datos de ejemplo, nunca reales. Levanta el servidor con `DATA_DIR`, `PORT` y `SECRET_KEY` propios y prueba con Playwright en claro/oscuro, escritorio y móvil, sin errores de consola.
@@ -63,7 +75,7 @@ Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/
 
 ## Marca y textos
 - Familia **Centinela**: icono = anillo de tres colores con faro. PVEMon = faro dentro de hexágono (`docs/brand/pvemon.svg`; el generador `tools/palette-icons.py` lo pinta en las 5 paletas). BCKMon conserva su escudo y Atalaya su icono de torre con ondas.
-- Al cambiar la landing, sus imágenes o los manuales: copiarlos a `dagalab/pvemon/` (`index.html`, `img/`, `manual/`), con las rutas de `dagalab.es/pvemon/` convertidas en `/pvemon/`. Antes de montar un zip, `git pull`: `actualizar.sh` sustituye el repositorio entero.
+- Al cambiar la landing, sus imágenes o los manuales: publicarlos como dice «Actualizar la web y los manuales». Antes de montar un zip, `git pull`: `actualizar.sh` sustituye el repositorio entero.
 - Cuando cambie algo visible: actualizar también la landing (funciones, hoja de ruta, preguntas) y el manual.
 
 ## Despliegue y GitHub (desde 26/12/2026)
