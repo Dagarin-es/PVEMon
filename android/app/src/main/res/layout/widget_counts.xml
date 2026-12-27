@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingTop="2dp">
+    <TextView android:id="@+id/c_vm_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="15dp" android:textColor="@color/wd_text" android:layout_marginEnd="5dp" />
+    <TextView android:id="@+id/c_vm" android:layout_width="0dp" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="15dp" android:textColor="@color/wd_ok" android:textStyle="bold" android:layout_weight="1" />
+    <TextView android:id="@+id/c_dk_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="15dp" android:textColor="@color/wd_text" android:layout_marginEnd="5dp" />
+    <TextView android:id="@+id/c_dk" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="15dp" android:textColor="@color/wd_ok" android:textStyle="bold" />
+</LinearLayout>

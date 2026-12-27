@@ -1,6 +1,10 @@
 # ChangeLog de PVEMon
 Historial reconstruido desde la primera versión numerada. Lo más reciente, primero.
 
+## 3.7.0 · 27/12/2026
+- **Atalaya 1.1.0: el widget, rehecho.** Eliges el tamaño de la letra (Normal, Grande o Muy grande) al añadirlo y luego en sus ajustes. Sigue el modo claro u oscuro del móvil, lleva el icono de Atalaya, el título y la hora grandes y un botón ↻ fácil de acertar.
+- **Más datos en el widget grande:** disco y temperatura de cada nodo, y cuántas VM, LXC y contenedores están en marcha, con el nombre de los parados. La temperatura solo sale en los nodos con acceso SSH configurado; de VM y contenedores cuentan los monitorizados. Necesita el servidor 3.7.0.
+
 ## 3.6.1 · 26/12/2026
 - **Atalaya 1.0.1: el widget ya cambia al estirarlo.** En algunos móviles (visto en Samsung) al agrandarlo seguía mostrando solo las tres filas pequeñas.
 - **Versión de Atalaya a la vista:** al pie del menú, junto a la del servidor, y en la pantalla de conexión.

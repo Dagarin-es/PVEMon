@@ -56,6 +56,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/atalaya_widget" />
         </receiver>
+        <!-- Tamaño de la letra de cada widget: al añadirlo y en sus ajustes (la abre el lanzador) -->
+        <activity
+            android:name=".WidgetSizeActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Atalaya.Popup">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <service
             android:name=".WidgetJob"
             android:exported="false"

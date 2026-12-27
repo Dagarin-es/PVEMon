@@ -12,5 +12,7 @@
     android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
+    android:configure="es.dagarin.atalaya.WidgetSizeActivity"
+    android:widgetFeatures="reconfigurable"
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen" />

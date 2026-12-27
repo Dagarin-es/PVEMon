@@ -1,6 +1,10 @@
 # PVEMon ChangeLog
 History rebuilt from the first numbered version. Most recent first.
 
+## 3.7.0 · 27/12/2026
+- **Atalaya 1.1.0: a rebuilt widget.** Choose the text size (Normal, Large or Extra large) when you add it and later in its settings. It follows the phone's light or dark mode, shows the Atalaya icon, a large title and time and a ↻ button that is easy to hit.
+- **More data on the large widget:** disk and temperature of each node, and how many VMs, LXC and containers are running, with the names of the stopped ones. Temperature only shows for nodes with SSH access set up; only monitored VMs and containers are counted. Needs server 3.7.0.
+
 ## 3.6.1 · 26/12/2026
 - **Atalaya 1.0.1: the widget now changes when you stretch it.** On some phones (seen on Samsung) enlarging it kept showing only the three small rows.
 - **Atalaya version on screen:** at the bottom of the menu, next to the server version, and on the connection screen.

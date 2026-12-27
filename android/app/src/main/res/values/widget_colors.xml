@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores del widget (modo claro) -->
+<resources>
+    <color name="wd_bg">#F6F3F6FF</color>
+    <color name="wd_border">#D5DCF2</color>
+    <color name="wd_box">#FFFFFF</color>
+    <color name="wd_round">#DEE3F8</color>
+    <color name="wd_round_bad">#F8D7DA</color>
+    <color name="wd_track">#D8DEF3</color>
+    <color name="wd_bar">#1479C4</color>
+    <color name="wd_bar_warn">#D98300</color>
+    <color name="wd_text">#141A33</color>
+    <color name="wd_muted">#55608A</color>
+    <color name="wd_section">#0B6394</color>
+    <color name="wd_ok">#0A7F4F</color>
+    <color name="wd_warn">#A85F00</color>
+    <color name="wd_crit">#C62839</color>
+</resources>

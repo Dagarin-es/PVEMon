@@ -46,4 +46,16 @@
     <string name="w_not_configured">Abre Atalaya para conectar</string>
     <string name="w_no_data">Sin datos todavía. Toca ↻</string>
     <string name="w_old_server">Actualiza el servidor a la 3.6.0 para ver el widget</string>
+    <string name="w_size_title">Tamaño de la letra</string>
+    <string name="w_size_normal">Normal</string>
+    <string name="w_size_large">Grande</string>
+    <string name="w_size_huge">Muy grande</string>
+    <string name="w_vms">VM y LXC</string>
+    <string name="w_docker">Docker</string>
+    <string name="w_section_guests">VM y contenedores</string>
+    <string name="w_disk">Disco</string>
+    <string name="w_stopped_f">Parada: %1$s</string>
+    <string name="w_stopped_m">Parado: %1$s</string>
+    <string name="w_more">y %1$d más</string>
+    <string name="w_stopped_all">Parados: %1$s</string>
 </resources>

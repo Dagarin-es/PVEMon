@@ -32,6 +32,12 @@ export const widgetRoutes: FastifyPluginAsync = async (app) => {
     const count = (list: typeof seen) => ({ up: list.filter(up).length, total: list.length });
     const pct = (v: number | undefined) => (v == null ? null : Math.min(100, Math.max(0, Math.round(v))));
 
+    // Temperatura: solo si es reciente (sin acceso SSH deja de llegar y no hay que enseñar una vieja)
+    const fresh = (v: { ts: number; value: number } | undefined) => (v && Date.now() / 1000 - v.ts < 600 ? Math.round(v.value) : null);
+    // Los parados, con su nombre (máximo 8): los widgets grandes los listan
+    const stopped = (list: typeof seen) => list.filter((e) => !up(e)).slice(0, 8).map((e) => ({ name: name(e), kind: e.kind }));
+    const docker = EDITION === 'pvemon' ? seen.filter((e) => e.kind === 'docker' && e.monitored) : [];
+
     const nodes = EDITION === 'pvemon' ? seen.filter((e) => e.kind === 'node' && conn.get(e.serverId)?.kind !== 'mail') : [];
     const guests = EDITION === 'pvemon' ? seen.filter((e) => (e.kind === 'vm' || e.kind === 'lxc') && e.monitored) : [];
 
@@ -48,11 +54,15 @@ export const widgetRoutes: FastifyPluginAsync = async (app) => {
       nodes: EDITION === 'pvemon' ? {
         ...count(nodes),
         list: nodes.slice(0, 6).map((e) => {
-          const m = app.metrics.latest(e.id, ['cpu.usage', 'mem.usage']);
-          return { name: name(e), up: up(e), cpu: pct(m['cpu.usage']?.value), mem: pct(m['mem.usage']?.value) };
+          const m = app.metrics.latest(e.id, ['cpu.usage', 'mem.usage', 'disk.usage', 'temp.cpu']);
+          return {
+            name: name(e), up: up(e), cpu: pct(m['cpu.usage']?.value), mem: pct(m['mem.usage']?.value),
+            disk: pct(m['disk.usage']?.value), temp: fresh(m['temp.cpu']),
+          };
         }),
       } : null,
-      guests: EDITION === 'pvemon' ? count(guests) : null,
+      guests: EDITION === 'pvemon' ? { ...count(guests), stopped: stopped(guests) } : null,
+      docker: EDITION === 'pvemon' ? { ...count(docker), stopped: stopped(docker) } : null,
       backups: {
         ok: copies.filter((e) => bk.get(e.id)!.state === 'ok').length,
         total: copies.length,

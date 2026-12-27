@@ -77,6 +77,13 @@ Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/
 - Logo DagaLab (`public/dagalab.png`, insignia `.dlab` con fondo blanco): login, pie del menú y pantalla de emparejado de Atalaya.
 - Para ver widgets sin móvil: copiar `android/` fuera del repo y dibujarlos con Robolectric (`graphicsMode=NATIVE`; en la nube hay que bajar `android-all-instrumented` con curl y usar `robolectric.offline`).
 
+## Widget (3.7.0 / Atalaya 1.1.0)
+- Letra por widget: `TextSize` (Normal/Grande/Muy grande), elegida en `WidgetSizeActivity` (configure + reconfigurable), guardada en `atalaya_widget_size` (no se borra al emparejar). Cabecera siempre grande (icono, título, ↻ de 48 dp).
+- Claro/oscuro: colores `wd_*` en `values/` y `values-night/` (los `w_*` son de las ventanas, oscuras). En código usa `RemoteViews.color()` (Android 12+ cambia sin refrescar). Icono `w_logo.png` por modo.
+- Tamaños: 16 como máximo en `SIZES`; alturas de línea estimadas en `WidgetPlan` (ajustar allí si algo se corta).
+- `/api/widget`: `disk`, `temp` (solo si es reciente), `guests.stopped`, `docker` (solo monitorizados).
+- Procesos de prueba: arrancar el servidor con `exec node --import tsx src/server.ts`; matar `npx tsx` deja el hijo en el puerto.
+
 ## Iconos y anclas (3.4.0)
 - `python3 -I tools/palette-icons.py` regenera todos los iconos de PVEMon/BCKMon (necesita Playwright). Las PNG de marca (32/180/192/512/1024) están en `docs/brand/`.
 - Landing: anclas `#app-pvemon`, `#app-bckmon`, `#app-atalaya` y `#centinela` (la página DagaLab enlaza a ellas: `<URL de la landing>#app-atalaya`). El `#pvemon` del contenedor es solo CSS, no es ancla.
@@ -87,3 +94,4 @@ Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/
 - Probado por Daniel en real: 3.2.x instalada, avisos de imágenes Docker y Atalaya en el móvil.
 - CrowdSec probado por Daniel con su LAPI real: OK.
 - 3.6.0 / Atalaya 1.0.0: widgets y ventana de aviso solo probados en simulador (Robolectric), no en un móvil.
+- 3.7.0 / Atalaya 1.1.0: widget nuevo y elección de letra solo probados en simulador; `/api/widget` con nodo simulado (sin temperatura real).
