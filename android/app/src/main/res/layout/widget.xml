@@ -6,6 +6,7 @@
         <TextView android:id="@+id/w_title" android:layout_width="0dp" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="22dp" android:textColor="@color/wd_text" android:textStyle="bold" android:layout_weight="1" android:layout_marginStart="4dp" />
         <TextView android:id="@+id/w_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="18.5dp" android:textColor="@color/wd_muted" android:layout_marginEnd="6dp" />
         <ImageView android:id="@+id/w_refresh" android:layout_width="48dp" android:layout_height="48dp" android:padding="9dp" android:background="@drawable/w_round" android:src="@drawable/w_refresh" android:contentDescription="@string/w_refresh" />
+        <ProgressBar android:id="@+id/w_busy" android:layout_width="48dp" android:layout_height="48dp" android:padding="11dp" android:background="@drawable/w_round" android:indeterminate="true" android:indeterminateTint="@color/wd_text" android:visibility="gone" />
     </LinearLayout>
     <LinearLayout android:id="@+id/w_body" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" />
     <TextView android:id="@+id/w_message" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:textSize="15dp" android:textColor="@color/wd_muted" android:visibility="gone" />

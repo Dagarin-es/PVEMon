@@ -107,12 +107,13 @@ object Widgets {
         (ctx.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler).cancel(JOB_ID)
     }
 
-    fun render(ctx: Context) {
+    /** Con [busy] el botón ↻ se cambia por un círculo girando mientras se piden los datos. */
+    fun render(ctx: Context, busy: Boolean = false) {
         val mgr = AppWidgetManager.getInstance(ctx)
-        ids(ctx).forEach { id -> mgr.updateAppWidget(id, views(ctx, mgr.getAppWidgetOptions(id), size(ctx, id))) }
+        ids(ctx).forEach { id -> mgr.updateAppWidget(id, views(ctx, mgr.getAppWidgetOptions(id), size(ctx, id), busy)) }
     }
 
-    private fun time(at: Long): String {
+    fun time(at: Long): String {
         val a = Calendar.getInstance().apply { timeInMillis = at }
         val b = Calendar.getInstance()
         val today = a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
@@ -136,16 +137,16 @@ object Widgets {
      * En Android 12 o superior se entregan todos los diseños a la vez y el lanzador pinta el que cabe en el hueco real:
      * no depende de las medidas que avise el móvil (en algunos no cambian al redimensionar).
      */
-    private fun views(ctx: Context, opts: Bundle, size: TextSize): RemoteViews {
+    private fun views(ctx: Context, opts: Bundle, size: TextSize, busy: Boolean): RemoteViews {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             return RemoteViews(
-                SIZES.flatMap { (w, hs) -> hs.map { h -> SizeF(w.toFloat(), h.toFloat()) to views(ctx, w, h, size) } }.toMap(),
+                SIZES.flatMap { (w, hs) -> hs.map { h -> SizeF(w.toFloat(), h.toFloat()) to views(ctx, w, h, size, busy) } }.toMap(),
             )
         }
         // Antes de Android 12 — en vertical el ancho real es el «mínimo» y el alto el «máximo»
         val w = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 160).coerceAtLeast(100)
         val h = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180).coerceAtLeast(100)
-        return views(ctx, w, h, size)
+        return views(ctx, w, h, size, busy)
     }
 
     /**
@@ -161,7 +162,7 @@ object Widgets {
         setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, dp)
     }
 
-    private fun views(ctx: Context, w: Int, h: Int, size: TextSize): RemoteViews {
+    private fun views(ctx: Context, w: Int, h: Int, size: TextSize, busy: Boolean): RemoteViews {
         val v = RemoteViews(ctx.packageName, R.layout.widget)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
@@ -173,7 +174,7 @@ object Widgets {
             R.id.w_refresh,
             PendingIntent.getActivity(
                 ctx, 2,
-                Intent(ctx, RefreshActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+                Intent(ctx, RefreshActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
                 flags,
             ),
         )
@@ -196,6 +197,8 @@ object Widgets {
         v.color(ctx, R.id.w_time, if (stale) R.color.wd_crit else R.color.wd_muted)
         v.setInt(R.id.w_refresh, "setBackgroundResource", if (stale) R.drawable.w_round_bad else R.drawable.w_round)
         v.setImageViewResource(R.id.w_refresh, if (stale) R.drawable.w_refresh_bad else R.drawable.w_refresh)
+        v.setViewVisibility(R.id.w_refresh, if (busy) View.GONE else View.VISIBLE)
+        v.setViewVisibility(R.id.w_busy, if (busy) View.VISIBLE else View.GONE)
         v.removeAllViews(R.id.w_body)
 
         val message = when {

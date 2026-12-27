@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'public', 'manuals')
-VER = '3.7.0'
+VER = '3.7.1'
 DATE = {'es': '26 de diciembre de 2026', 'en': '26 December 2026'}
 
 
@@ -514,7 +514,7 @@ def devices_chapter(d):
     d.ul([('En grande enseña, por nodo, CPU, RAM, **disco** y **temperatura** (esta necesita el acceso SSH), y las **VM, LXC y contenedores Docker** monitorizados, con el nombre de los parados. Sigue el **modo claro u oscuro** del móvil.', 'When large it shows, per node, CPU, RAM, **disk** and **temperature** (the latter needs SSH access), and the monitored **VMs, LXC and Docker containers**, with the names of the stopped ones. It follows the phone\'s **light or dark mode**.'),
           ('Se actualiza **cada 15 minutos** y al tocar **↻**. Android puede retrasarlo para ahorrar batería.', 'It refreshes **every 15 minutes** and when you tap **↻**. Android may delay it to save battery.'),
           ('Con **más de una hora** sin datos, la hora y el botón ↻ se ponen en **rojo**. Los últimos datos se siguen viendo.', 'After **more than an hour** without data, the time and the ↻ button turn **red**. The last data stays visible.'),
-          ('Si ↻ no puede conectar, sale una ventana que pide activar la VPN o volver a la red local, con los botones **Abrir VPN**, **Reintentar** y **Cerrar**.', 'If ↻ cannot connect, a window asks you to turn on the VPN or return to your local network, with **Open VPN**, **Retry** and **Close** buttons.'),
+          ('Mientras actualiza gira un círculo en el widget. Si ↻ no puede conectar, sale una tarjeta que pide activar la VPN o volver a la red local, con los botones **Abrir VPN**, **Reintentar** y **Cerrar**.', 'A circle spins on the widget while it refreshes. If ↻ cannot connect, a card asks you to turn on the VPN or return to your local network, with **Open VPN**, **Retry** and **Close** buttons.'),
           ('En Atalaya, la versión de la app se ve al pie del menú, junto a la del servidor, y en la pantalla de conexión.', 'In Atalaya, the app version shows at the bottom of the menu, next to the server version, and on the connection screen.'),
           ('Tocar el resto del widget abre Atalaya. Necesita el servidor 3.6.0 o posterior (3.7.0 para disco, temperatura y contenedores).', 'Tapping the rest of the widget opens Atalaya. The server must be 3.6.0 or later (3.7.0 for disk, temperature and containers).')])
     d.h2('Atalaya (Android)', 'Atalaya (Android)')

@@ -40,6 +40,7 @@
     <string name="w_off">Apagado</string>
     <string name="w_disconnected">%1$s desconectado</string>
     <string name="w_connect_vpn">Conecte la VPN o a su red local</string>
+    <string name="w_checking">Comprobando…</string>
     <string name="w_last">Últimos datos: %1$s</string>
     <string name="w_open_vpn">Abrir VPN</string>
     <string name="w_close">Cerrar</string>

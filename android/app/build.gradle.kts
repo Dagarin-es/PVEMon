@@ -4,8 +4,8 @@ plugins {
 }
 
 // La versión la pone el flujo de GitHub (-PappVersion=0.1.1 -PappCode=2); en local sale la de por defecto.
-val appVersion = (project.findProperty("appVersion") as String?) ?: "1.1.0"
-val appCode = ((project.findProperty("appCode") as String?) ?: "10100").toInt()
+val appVersion = (project.findProperty("appVersion") as String?) ?: "1.1.1"
+val appCode = ((project.findProperty("appCode") as String?) ?: "10101").toInt()
 val keystorePath: String? = System.getenv("ANDROID_KEYSTORE_FILE")
 
 android {

@@ -40,6 +40,7 @@
     <string name="w_off">Off</string>
     <string name="w_disconnected">%1$s disconnected</string>
     <string name="w_connect_vpn">Connect to the VPN or your local network</string>
+    <string name="w_checking">Checking…</string>
     <string name="w_last">Last data: %1$s</string>
     <string name="w_open_vpn">Open VPN</string>
     <string name="w_close">Close</string>

@@ -84,6 +84,9 @@ Ver la habilidad `pvemon-release`. Resumen: versión en `package.json` y `tools/
 - `/api/widget`: `disk`, `temp` (solo si es reciente), `guests.stopped`, `docker` (solo monitorizados).
 - Procesos de prueba: arrancar el servidor con `exec node --import tsx src/server.ts`; matar `npx tsx` deja el hijo en el puerto.
 
+## ↻ del widget (3.7.1 / Atalaya 1.1.1)
+- `RefreshActivity` es invisible mientras consulta (alpha 0, no tocable ni enfocable); el círculo lo pinta `Widgets.render(busy = true)`. Solo se hace visible si falla, con la tarjeta sin fondo oscuro.
+
 ## Iconos y anclas (3.4.0)
 - `python3 -I tools/palette-icons.py` regenera todos los iconos de PVEMon/BCKMon (necesita Playwright). Las PNG de marca (32/180/192/512/1024) están en `docs/brand/`.
 - Landing: anclas `#app-pvemon`, `#app-bckmon`, `#app-atalaya` y `#centinela` (la página DagaLab enlaza a ellas: `<URL de la landing>#app-atalaya`). El `#pvemon` del contenedor es solo CSS, no es ancla.
