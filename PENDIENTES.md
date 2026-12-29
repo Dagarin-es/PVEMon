@@ -10,6 +10,7 @@ Solo se genera versión cuando Daniel dice «genera». Al publicar, vaciar lo he
 - `actualizar.sh`: sube todo a GitHub sin preguntar; probado solo en simulación con repositorios locales.
 
 ## Por hacer
+- **Enlace del logo de DagaLab** (29/12, aprobado por Daniel): cambiar `https://dagarin.es/dagalab` por `https://dagalab.es/` en `public/index.html` (pie del menú y login). Hasta que se publique, la 3.7.1 abre `dagarin.es/dagalab`: no borrar esa página sin redirigirla.
 - **Avisos solo por Telegram** (decidido): Atalaya no tendrá notificaciones propias.
 - **Asistente de formatos de correo (3.0.0)**: solo entiende palabras y frases sueltas; los correos cuyo resultado sale de una tabla siguen necesitando el formulario manual. La fecha de la copia es siempre la del correo.
 - **Avisos de imágenes Docker**: vigilar con el uso real (registros con límite 429, registros privados, contenedores fijados por digest).
